@@ -1,0 +1,5 @@
+#!/bin/sh
+# Check: shellcheck on every tracked shell script.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+git ls-files -z '*.sh' '*/.setout/hooks/*' '.githooks/*' \
+  | xargs -0 docker run --rm -v "$PWD":/mnt -w /mnt koalaman/shellcheck:v0.11.0
