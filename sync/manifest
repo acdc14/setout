@@ -1,0 +1,18 @@
+# Managed files: shipped in every release, hashed in .setout/setout.lock, replaced on update.
+# Every other file under templates/project/ is a seed: shipped at its path, owned by the
+# project, with a pristine copy in .setout/templates/ for update suggestions.
+# <source> <destination in the project>   (a trailing / copies a folder recursively)
+README.md                                      .setout/README.md
+CHANGELOG.md                                   .setout/CHANGELOG.md
+LICENSE                                        .setout/LICENSE
+method/rules/                                  .setout/method/rules/
+method/lenses/                                 .setout/method/lenses/
+method/formats/                                .setout/method/formats/
+method/init.md                                 .setout/method/init.md
+templates/project/.setout/hooks/               .setout/hooks/
+templates/project/.setout/sync.sh              .setout/sync.sh
+templates/project/.setout/approval.sh         .setout/approval.sh
+templates/project/.setout/run-check.sh         .setout/run-check.sh
+templates/project/.claude/agents/              .claude/agents/
+templates/project/.github/workflows/approval.yml .github/workflows/approval.yml
+templates/project/.github/workflows/check.yml  .github/workflows/check.yml
