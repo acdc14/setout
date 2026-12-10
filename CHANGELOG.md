@@ -2,6 +2,10 @@
 
 Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and may break things (with migration notes) · 1.0 once the format is stable.
 
+## v0.1.7 (unreleased)
+
+- Testing lens, Verify: use the cheapest environment that shows the behavior; a real device only tells an emulator artifact from a real failure and confirms the fix, since it takes the owner's time.
+
 ## v0.1.6 (unreleased)
 
 - CI skips `tools/check.sh` on a PR whose changes are all under `docs/` (a spec, the roadmap) and runs gitleaks in the app container instead; `.setout/run-check.sh --base <commit>` decides from the PR's diff. Sync PRs and pushes to `main` keep the full check.
