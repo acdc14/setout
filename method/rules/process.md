@@ -37,7 +37,7 @@ Labels help the user filter PRs and see what needs them. Status stays in `roadma
 | `needs-owner` | main session | the PR waits on a user answer or decision; removed once answered |
 | `security`, `ui`, `data`, `performance`, `ops` | main session | lenses triggered by the change (its Lenses line); set when the PR opens |
 | `sync` | main session | Setout update PR (`.setout/sync.sh apply`) |
-| `e2e` | main session or the user | run the E2E in CI on this PR (projects with `SETOUT_E2E=on-demand`; always on the release PR) |
+| `e2e` | main session or the user | run the E2E in CI on this PR (projects with `SETOUT_E2E` on-demand, the default; always on the release PR) |
 
 Labels are added and removed with `gh api` (Workflow). The unattended queue skips a change whose PR has `needs-owner` and leaves it in its summary.
 
