@@ -88,4 +88,13 @@ pr 003-spec "" docs/changes.md || fail "docs-only PR was refused"
 step "project check"
 .setout/run-check.sh
 
+step "docs-only PR skips tools/check.sh, a code PR doesn't"
+git switch -q 003-spec
+out=$(.setout/run-check.sh --base "$base") || fail "docs-only check failed"
+grep -q "tools/check.sh skipped" <<< "$out" || fail "docs-only PR ran tools/check.sh"
+git switch -q 001-setup
+out=$(.setout/run-check.sh --base "$base") || fail "code PR check failed"
+grep -qx "== tools/check.sh" <<< "$out" || fail "code PR skipped tools/check.sh"
+git switch -q main
+
 echo "test: OK"
