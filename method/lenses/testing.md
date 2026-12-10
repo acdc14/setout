@@ -34,7 +34,7 @@ Rules without a question:
 ## Review
 - Traceability: every AC references a test, and the test exists.
 - The test asserts what the AC says, not just that the code runs.
-- Spot check on 1–2 logic ACs: break the code on purpose, confirm the test fails, revert.
+- Spot check on the 1–2 logic ACs the main session names: break the code on purpose, confirm the test fails, revert. No other breaks.
 - No fixed sleeps; independent tests; nothing skipped or disabled.
 - Right level: no mocks for what integration should cover (e.g. the DB).
 - Bug: evidence that the regression test fails on the parent commit.
