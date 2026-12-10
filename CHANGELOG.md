@@ -5,6 +5,7 @@ Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and m
 ## v0.1.7 (unreleased)
 
 - Testing lens, Verify: use the cheapest environment that shows the behavior; a real device only tells an emulator artifact from a real failure and confirms the fix, since it takes the owner's time.
+- Testing lens, Verify: a reachable real device is driven over adb like the emulator; an unreachable one (the owner working remotely) gets short manual steps with the reason.
 
 ## v0.1.6 (unreleased)
 
