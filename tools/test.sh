@@ -67,6 +67,24 @@ echo x >> .setout/README.md
 if .setout/sync.sh verify 2>/dev/null; then fail "verify missed an edit"; fi
 git checkout -q -- .setout/README.md
 
+step "approval check"
+git switch -q main
+mkdir -p docs
+printf '| # | Change | Depends on | Size | Status |\n|---|---|---|---|---|\n| 001 | Setup | - | S | approved |\n| 002 | Next | 001 | S | needs-approval |\n' > docs/roadmap.md
+g add docs/roadmap.md && g commit -qm "docs: roadmap"
+base=$(git rev-parse HEAD)
+pr() { # <branch> <labels> <file to change>: run approval.sh on a fresh branch from main
+  git switch -q -c "$1" main && echo x > "$3" && g add "$3" && g -c core.hooksPath=/dev/null commit -qm "$1"
+  .setout/approval.sh "$base" "$2" "$1" >/dev/null 2>&1; local rc=$?
+  git switch -q main; return "$rc"
+}
+pr 001-setup "" app.txt || fail "change approved in the roadmap was refused"
+! pr 002-next "" app.txt || fail "change pending approval passed"
+pr 002-labeled "spec-approved" app.txt || fail "labeled change was refused"
+! pr feature-x "" app.txt || fail "branch without a change number passed"
+pr sync-v9.9.2 "sync" app.txt || fail "sync PR was refused"
+pr 003-spec "" docs/changes.md || fail "docs-only PR was refused"
+
 step "project check"
 .setout/run-check.sh
 
