@@ -2,6 +2,12 @@
 
 Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and may break things (with migration notes) · 1.0 once the format is stable.
 
+## v0.1.4 (unreleased)
+
+- The E2E in CI defaults to `on-demand`: without the `SETOUT_E2E` variable it runs only with the label `e2e`, from Run workflow, or on the release PR. `every-pr` must be set explicitly.
+- Init sets `SETOUT_E2E` right after creating the repo, before the first push.
+- Existing projects: set the variable before opening the sync PR; projects that want `every-pr` must set it now.
+
 ## v0.1.3 (unreleased)
 
 - When the E2E runs in CI is a project choice (testing lens, Init block E), kept in the repo variable `SETOUT_E2E`: `every-pr` (default when unset), `on-demand` (label `e2e` on a PR, Run workflow, always on the release PR) or `local`. Recommended `on-demand` when the E2E needs an emulator or hardware. It moves to its own `e2e` workflow; `check` no longer runs it. When it isn't on every PR, Verify runs `tools/e2e.sh` for changes that touch a critical flow.
