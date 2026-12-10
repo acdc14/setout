@@ -10,6 +10,7 @@ Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and m
 - The check no longer warns that git hooks are off when `core.hooksPath` points to `.setout/hooks` by an absolute path.
 - New rule, Waiting (`workflow.md`): long commands are awaited by completion notice or PID with a time limit, never by polling process names; the reviewer follows it for test runs.
 - The testing reviewer breaks only the 1–2 logic ACs the main session names in its prompt, and reports each break; the main session checks it broke nothing else.
+- Fix cap: every fix loop (Build, Verify, Review, CI) stops after 3 attempts that leave the same failure; the PR gets `needs-owner`, so the queue skips it and moves on instead of retrying it every run.
 
 ## v0.1.3 (unreleased)
 
