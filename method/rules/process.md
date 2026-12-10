@@ -11,7 +11,7 @@ Spec ✋ → Build → Verify → Review → Close → ✋ merge.
 5. **Close:** before marking the PR ready, the `setout-tracker` closes the change in the same PR: applies the delta to `docs/specs/`, archives the change file and sets `done` in the roadmap (the merge makes it true). Nothing is left for after the merge. Mark the PR ready only once CI is green on its last commit: CI starts from empty dependency volumes and catches what local caches hide.
 6. **Merge:** the user merges. `.evidence/NNN/` is deleted only after the user confirms the visual review.
 
-Fix cap: every fix loop (failing tests or check in Build, a failed Verify, a reviewer FAIL, red CI) stops after 3 fix attempts that leave the same failure. Then the main session adds `needs-owner` to the PR, writes in Result what fails and what was tried, and stops work on the change.
+Fix cap: every fix loop (failing tests or check in Build, a failed Verify, a reviewer FAIL, red CI) stops after 3 fix attempts that leave the same failure. Then the main session hands the change to the owner (Owner hand-off), with what fails and what was tried, and stops work on it.
 
 Roadmap status updates ride along with the change's next commit; a commit of their own only when nothing else is pending (`done` at Close).
 
@@ -36,12 +36,22 @@ Labels help the user filter PRs and see what needs them. Status stays in `roadma
 |---|---|---|
 | `spec-approved` | the user (or Claude when the user says so) | the spec is approved (Approvals) |
 | `visual-review` | main session | UI change: the user checks the captures before merging |
-| `needs-owner` | main session | the PR waits on a user answer or decision; removed once answered |
+| `needs-owner` | main session | the PR waits on a user answer or decision (Owner hand-off); the user removes it once answered |
 | `security`, `ui`, `data`, `performance`, `ops` | main session | lenses triggered by the change (its Lenses line); set when the PR opens |
 | `sync` | main session | Setout update PR (`.setout/sync.sh apply`) |
 | `e2e` | main session or the user | run the E2E in CI on this PR (projects with `SETOUT_E2E` on-demand, the default; always on the release PR) |
 
 Labels are added and removed with `gh api` (Workflow). The unattended queue skips a change whose PR has `needs-owner` and leaves it in its summary.
+
+## Owner hand-off
+
+When a change can't go on without the owner (fix cap, a new design decision, a FAIL only the user can waive, a question that comes up after approval), the main session:
+
+1. Adds `needs-owner` to the PR.
+2. Adds to the change's Result `- Needs owner: <question or decision> · <options, recommended first> · <what was tried>` (committed and pushed), and posts the same text as a PR comment (GitHub notifies the owner).
+3. Stops work on the change; in an interactive session it also asks there.
+
+The owner answers in the PR and removes the label, or answers in the session and the main session removes it. The next session or queue run reads the answer, marks the Result line answered, and continues from the change's state.
 
 ## Escaped defects
 
@@ -74,7 +84,7 @@ Subagents report back when they finish: wait for the notification, never poll. R
 - Stops on: no unblocked approved change, broken check on `main`, per-run cap. Leaves a summary: what's done, what waits on the user, next steps in order.
 - Nothing stays local: a change in progress is a pushed branch + draft PR with its progress in Result. The open PR is the lock, so local and cloud sessions can alternate.
 - `Verify: local` changes: a session without the needed hardware (e.g. cloud) builds and tests them, pushes, and leaves them in `verify` for a local session.
-- Design calls: applying an existing rule, token or contract (e.g. a minimum target size) is done and reported; a new visual decision is asked.
+- Design calls: applying an existing rule, token or contract (e.g. a minimum target size) is done and reported; a new visual decision goes to the owner (Owner hand-off).
 - Long jobs: check free resources before starting, and leave resumable state if they can be interrupted.
 - Interrupted run (usage limit, error): the next run first checks the state (branch, PR, check, Result) and continues from there; it never redoes finished steps.
 - Headless runs (`claude -p`) ignore the project's `permissions.allow` until the folder is trusted: open it once in an interactive session and accept the trust prompt.
