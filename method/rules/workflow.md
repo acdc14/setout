@@ -23,3 +23,8 @@
 - E2E: `tools/e2e.sh` (project-owned) runs the critical flows from the host with `docker compose` (app + Playwright service). CI runs it in the `e2e` workflow as the project chose at Init (repo variable `SETOUT_E2E`): `on-demand` (the default: label `e2e` on a PR, or Run workflow), `every-pr`, or `local`; locally, `.setout/run-check.sh --e2e`. The hook skips it to stay fast.
 - The hook checks the working tree, not the staged snapshot. For partial commits, `git stash -k -u` first.
 - Never bypass hooks (`--no-verify`). Fix the cause.
+
+## Waiting
+
+- Long commands (builds, test suites, emulators) run in the background; wait for the task's completion notice or on its PID (`wait`, `tail --pid`). Never poll by process name: `pgrep -f <text>` also matches the polling command that contains `<text>`, so the wait never ends.
+- Every wait has a limit sized to the job (`timeout 15m …`, or a deadline in the loop). When it expires, report what is still running instead of waiting again.
