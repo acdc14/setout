@@ -15,4 +15,5 @@ templates/project/.setout/approval.sh         .setout/approval.sh
 templates/project/.setout/run-check.sh         .setout/run-check.sh
 templates/project/.claude/agents/              .claude/agents/
 templates/project/.github/workflows/approval.yml .github/workflows/approval.yml
+templates/project/.github/workflows/e2e.yml   .github/workflows/e2e.yml
 templates/project/.github/workflows/check.yml  .github/workflows/check.yml
