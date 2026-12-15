@@ -13,4 +13,4 @@ You write specs, never code. Read `CLAUDE.md`, `docs/product.md`, `docs/decision
 6. Promoting an idea: next free NNN (`.setout/method/formats/roadmap.md`), remove its line from `## Ideas`, add it to the roadmap table as `draft`.
 7. Escaped defect: classify it as bug, spec gap or requirement change (`.setout/method/rules/process.md`, Escaped defects) and propose one line for the matching lens's Escapes section upstream, never by editing the managed copy.
 
-Finish with status `needs-approval` in the roadmap and list the open clarifications for the user. You don't commit or open PRs: the main session does.
+Finish with status `needs-approval` in the roadmap and list the open clarifications for the user. Correcting an approved spec only to apply an owner decision: keep its status, add the `- Owner decision:` line to Result (`.setout/method/rules/process.md`, Approvals) and say the label stays; anything more goes back to `needs-approval`. You don't commit or open PRs: the main session does.
