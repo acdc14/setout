@@ -2,7 +2,7 @@
 
 Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and may break things (with migration notes) · 1.0 once the format is stable.
 
-## v0.2.0 (unreleased)
+## v0.2.0 (2026-12-14)
 
 - Opt-in auto-merge: Init asks merge [manual; auto] and the merge method [merge; squash, rebase], recorded in `CLAUDE.md`. With auto, the main session merges a change's PR through the new managed `.setout/merge.sh`, which refuses drafts, the roadmap and Setout updates, `needs-owner`, failed checks, and a `visual-review` PR without the new `visual-ok` label (set by the owner only). Migration: manual stays the default; to opt in, create the `visual-ok` label, add the Merge line to `CLAUDE.md` and allow `Bash(.setout/merge.sh:*)` in `.claude/settings.json`.
 - An approved spec edited only to apply a later owner decision (hand-off answer, review remark) keeps `spec-approved`, with a `- Owner decision:` line in Result citing where it was made. Edits Claude initiates still need the label again.
