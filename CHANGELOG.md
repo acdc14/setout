@@ -2,6 +2,12 @@
 
 Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and may break things (with migration notes) · 1.0 once the format is stable.
 
+## v0.2.4 (2026-12-14)
+
+- `e2e` gets the same skip as `check` (v0.2.3): with `SETOUT_E2E=every-pr`, a push to `main` already checked on its PR skips e2e. The logic moves to a new managed script, `.setout/ci-checked.sh`, used by both workflows; a run that skipped itself (any label fires `e2e`) no longer counts as the job's result. `e2e.yml` gains `pull-requests: read` and `checks: read`.
+- With `every-pr`, the `e2e` label no longer reruns e2e on a PR that already ran them.
+- Migration: nothing to do.
+
 ## v0.2.3 (2026-12-14)
 
 - CI no longer runs `check` twice per change: a push to `main` whose tree is the merged PR's head, whose check passed, on a `main` whose check passed, skips the check (it was already checked on the PR). A merge onto a `main` that moved under the PR is checked again. The managed `check.yml` gains `pull-requests: read` and `checks: read`. Migration: nothing to do.
