@@ -2,6 +2,10 @@
 
 Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and may break things (with migration notes) · 1.0 once the format is stable.
 
+## v0.2.0 (unreleased)
+
+- Change numbers stay unique: the next NNN also counts change files on `main` and every PR's branch, open or closed (a draft PR's number is taken before it merges). A change's branch is its change file's name. The `approval` check fails, whatever the labels, a PR whose number another change already uses (a change file on the base with another name, or another open PR's branch); the workflow now needs `pull-requests: read`.
+
 ## v0.1.8 (unreleased)
 
 - New rule, Debugging (`code.md`): a complex bug that isn't project-specific (platform, framework or OS behavior) is researched first (docs, issue trackers, open-source projects of the same kind, about 30 min); the fix it supports is proposed with sources in Result, and local trial and error comes only if nothing fits.
