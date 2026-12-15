@@ -4,6 +4,7 @@ Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and m
 
 ## v0.2.0 (unreleased)
 
+- Close: the PR body is rewritten from the change file before the PR is marked ready or handed to the owner, so it never shows as pending what Result has done.
 - Change numbers stay unique: the next NNN also counts change files on `main` and every PR's branch, open or closed (a draft PR's number is taken before it merges). A change's branch is its change file's name. The `approval` check fails, whatever the labels, a PR whose number another change already uses (a change file on the base with another name, or another open PR's branch); the workflow now needs `pull-requests: read`.
 - Fixed: the pristine copy of the seed `.gitignore` sat in `.setout/templates/`, where git applied it and ignored the managed `.setout/templates/.setout/profile.md`, so a new project's first commit failed `managed-files`. It's now `.setout/templates/gitignore`; updating removes the old copy (a project that added the profile copy with `git add -f` needs nothing else). The update's seed suggestions show it once as a rename.
 
