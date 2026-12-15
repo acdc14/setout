@@ -71,16 +71,21 @@ step "approval check"
 git switch -q main
 mkdir -p docs
 printf '| # | Change | Depends on | Size | Status |\n|---|---|---|---|---|\n| 001 | Setup | - | S | approved |\n| 002 | Next | 001 | S | needs-approval |\n' > docs/roadmap.md
-g add docs/roadmap.md && g commit -qm "docs: roadmap"
+mkdir -p docs/changes/archive && touch docs/changes/archive/001-setup.md docs/changes/002-next.md
+g add docs && g commit -qm "docs: roadmap"
 base=$(git rev-parse HEAD)
-pr() { # <branch> <labels> <file to change>: run approval.sh on a fresh branch from main
+pr() { # <branch> <labels> <file to change> [<other open branches>]: run approval.sh on a fresh branch from main
   git switch -q -c "$1" main && echo x > "$3" && g add "$3" && g -c core.hooksPath=/dev/null commit -qm "$1"
-  .setout/approval.sh "$base" "$2" "$1" >/dev/null 2>&1; local rc=$?
+  .setout/approval.sh "$base" "$2" "$1" "${4:-}" >/dev/null 2>&1; local rc=$?
   git switch -q main; return "$rc"
 }
 pr 001-setup "" app.txt || fail "change approved in the roadmap was refused"
 ! pr 002-next "" app.txt || fail "change pending approval passed"
-pr 002-labeled "spec-approved" app.txt || fail "labeled change was refused"
+pr 004-labeled "spec-approved" app.txt || fail "labeled change was refused"
+! pr 001-other "spec-approved" app.txt || fail "number of an archived change was reused"
+! pr 002-other "" docs/other.md || fail "number of a change file on main was reused"
+! pr 005-mine "spec-approved" app.txt "005-theirs" || fail "number of another open PR was reused"
+pr 006-mine "spec-approved" app.txt "006-mine 007-other" || fail "own branch counted as a clash"
 ! pr feature-x "" app.txt || fail "branch without a change number passed"
 pr sync-v9.9.2 "sync" app.txt || fail "sync PR was refused"
 pr 003-spec "" docs/changes.md || fail "docs-only PR was refused"
