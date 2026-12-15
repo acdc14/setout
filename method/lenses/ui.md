@@ -59,4 +59,4 @@ The change creates or modifies something the user sees or operates: screens, com
 - Changes with new screens: the agent adds the `visual-review` label to the PR (the user checks the captures on PC before merging) and describes each capture in Result, since media stays local.
 
 ## Escapes
-- A popup's layout for its largest content was left to the build and changed at review: Spec now asks about dense surfaces.
+- 2026-12 · a long-press popup · its layout for the largest content was left to the build and changed at review · Spec question on dense or overflowing surfaces, AC pattern.
