@@ -2,6 +2,10 @@
 
 Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and may break things (with migration notes) · 1.0 once the format is stable.
 
+## v0.2.3 (2026-12-14)
+
+- CI no longer runs `check` twice per change: a push to `main` whose tree is the merged PR's head, whose check passed, on a `main` whose check passed, skips the check (it was already checked on the PR). A merge onto a `main` that moved under the PR is checked again. The managed `check.yml` gains `pull-requests: read` and `checks: read`. Migration: nothing to do.
+
 ## v0.2.2 (2026-12-14)
 
 - Development hardware limits are now used after Init: Init records the ones that affect the project in `decisions.md` (the profile isn't committed), and the testing lens's Spec checks them, so a Verify the machine can't run (no virtualization for an emulator, no GPU) is planned in the spec as `Verify: local` or manual steps instead of found at Verify.
