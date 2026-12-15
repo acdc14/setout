@@ -4,6 +4,7 @@ Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and m
 
 ## v0.2.0 (unreleased)
 
+- An approved spec edited only to apply a later owner decision (hand-off answer, review remark) keeps `spec-approved`, with a `- Owner decision:` line in Result citing where it was made. Edits Claude initiates still need the label again.
 - The monthly `Dependency review YYYY-MM` becomes `Maintenance review YYYY-MM`: vulnerabilities, patch and minor updates, deprecations, and a report of a newer Setout release. It isn't created in the month of Init. Migration: nothing to do; a month that already has a `Dependency review` doesn't get a second review.
 - UI lens, Spec: dense or overflowing surfaces (popups, rows, grids, menus) get their layout for the largest content in the spec, as an AC or mockup line; a layout the design system doesn't settle goes to the owner as `[!]`. New AC pattern for it.
 - Close: the PR body is rewritten from the change file before the PR is marked ready or handed to the owner, so it never shows as pending what Result has done.

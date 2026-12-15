@@ -24,6 +24,7 @@ GitHub doesn't let a PR's author approve it, so approvals are signals:
 - Final = the user's merge. Claude never merges.
 - CI enforces it: the `approval` workflow fails a PR that changes anything outside `docs/` unless it has `spec-approved` or its change (branch `<NNN>-…`) is already `approved` or later in `docs/roadmap.md` on the base branch, as the roadmap PR leaves every v1 change. Setout update PRs (label `sync`) are exempt. Whatever the labels, it also fails a change whose number another change already uses (a change file on the base branch with another name, or another open PR's branch): renumber the newer one.
 - A spec edited after approval loses the label and needs it again. Only Goal, Out of scope, requirements and the meaning of an AC count as edits; status, Plan, Result and an AC's `test:` target don't.
+- Except an edit that only applies a decision the owner made after approval (an answer to a hand-off, a review remark): it keeps the label when Result cites it, `- Owner decision: <what> · <where: PR comment link, or session and date>`. An edit Claude initiates, or one that widens Goal or narrows Out of scope beyond what the owner decided, still needs the label again.
 - The roadmap status `approved` is set in the PR that carries the label: the change's own PR, or Init's roadmap PR for every v1 change at once (before its merge). If that PR loses the label, its changes go back to `needs-approval`.
 - Each change approved through the roadmap PR then needs only the merge of its own PR.
 - CONCERNS never block; they are listed in the PR.
@@ -51,7 +52,7 @@ When a change can't go on without the owner (fix cap, a new design decision, a F
 2. Adds to the change's Result `- Needs owner: <question or decision> · <options, recommended first> · <what was tried>` (committed and pushed), and posts the same text as a PR comment (GitHub notifies the owner).
 3. Stops work on the change; in an interactive session it also asks there.
 
-The owner answers in the PR and removes the label, or answers in the session and the main session removes it. The next session or queue run reads the answer, marks the Result line answered, and continues from the change's state.
+The owner answers in the PR and removes the label, or answers in the session and the main session removes it. The next session or queue run reads the answer, marks the Result line answered, and continues from the change's state; a spec edit that only applies the answer keeps `spec-approved` (Approvals).
 
 ## Escaped defects
 
