@@ -45,7 +45,10 @@ git ls-files -- templates/project/ | while IFS= read -r f; do
   grep -qxF -- "$f" "$work/managed-sources" && continue
   rel=${f#templates/project/}
   install -D -m "$(stat -c %a "$f")" "$f" "$out/$rel"
-  printf '%s\t%s\n' "$f" ".setout/templates/$rel" >> "$pairs"
+  # A pristine .gitignore would apply inside .setout/templates/ and hide managed copies: keep it dotless.
+  copy=$rel
+  [ "${copy##*/}" = .gitignore ] && copy=${copy%.gitignore}gitignore
+  printf '%s\t%s\n' "$f" ".setout/templates/$copy" >> "$pairs"
 done
 
 dup=$(cut -f2 "$pairs" | sort | uniq -d | head -n 1)

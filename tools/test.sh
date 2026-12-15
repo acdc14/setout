@@ -14,10 +14,11 @@ fail() { echo "test: FAIL: $*" >&2; exit 1; }
 step "copy of the working tree"
 mkdir "$work/repo"
 git ls-files -co --exclude-standard -z | while IFS= read -r -d '' f; do
-  [ -e "$f" ] && cp --parents -p -- "$f" "$work/repo/"
-done
+  [ -e "$f" ] && cp --parents -p -- "$f" "$work/repo/" && printf '%s\0' "$f"
+done > "$work/files"
 cd "$work/repo"
 g init -q -b main
+xargs -0 git add -f -- < "$work/files" # also files a nested .gitignore matches, as in the real repo
 sed -i '0,/^## v/s//## v9.9.0 (test)\n\n- Test release.\n\n## v/' CHANGELOG.md
 g add -A && g -c core.hooksPath=/dev/null commit -qm base
 
@@ -38,6 +39,8 @@ g init -q -b main
 git config core.hooksPath .setout/hooks
 g add -A && g commit -qm "chore: initial"
 .setout/sync.sh verify
+[ -e .setout/templates/.setout/profile.md ] || fail "release lacks the profile template"
+[ ! -e .setout/templates/.gitignore ] && [ -e .setout/templates/gitignore ] || fail "pristine .gitignore copy not dotless"
 
 step "apply refuses main"
 if .setout/sync.sh apply "$work/repo/dist/setout-v9.9.1" 2>/dev/null; then fail "apply ran on main"; fi
