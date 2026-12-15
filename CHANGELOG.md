@@ -2,7 +2,7 @@
 
 Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and may break things (with migration notes) · 1.0 once the format is stable.
 
-## Unreleased
+## v0.2.1 (2026-12-14)
 
 - Owner profile: new field "Development hardware limits", which Init's block D already took from the profile but which didn't exist, so it was asked apart. Existing profiles get it as a seed suggestion; while empty, Init asks once and writes it.
 
