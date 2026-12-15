@@ -24,7 +24,7 @@ jobs:
     if: >-
       vars.SETOUT_E2E != 'local' && (
         github.event_name == 'workflow_dispatch' ||
-        (github.event.action == 'labeled' && github.event.label.name == 'e2e') ||
+        (github.event.action == 'labeled' && github.event.label.name == 'e2e' && vars.SETOUT_E2E != 'every-pr') ||
         (github.event.action != 'labeled' && (
           vars.SETOUT_E2E == 'every-pr' ||
           contains(github.event.pull_request.labels.*.name, 'e2e'))))
