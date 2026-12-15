@@ -75,6 +75,26 @@ mkdir -p "$work/bin" && printf '#!/bin/sh\necho v99.0.0\n' > "$work/bin/gh" && c
 [ -z "$(PATH="$work/bin:$PATH" .setout/sync.sh check)" ] || fail "check spoke with updates off"
 PATH="$work/bin:$PATH" .setout/sync.sh check --now | grep -q "v99.0.0 available" || fail "check --now missed a newer release"
 
+step "auto-merge refuses unless nothing waits on the owner"
+cat > "$work/bin/gh" <<'GH'
+#!/bin/sh
+case "$1 $2" in
+  "pr view") printf '%s\n' "state=OPEN" "draft=${DRAFT:-false}" "branch=${BRANCH:-005-thing}" "head=abc123" \
+    "mergeable=CLEAN" "labels= ${LABELS:-spec-approved} " "checks=2" "failed=${FAILED:-0}" ;;
+  "pr merge") echo "gh $*" ;;
+esac
+GH
+mm() { PATH="$work/bin:$PATH" .setout/merge.sh 7 squash 2>/dev/null; }
+out=$(mm || true)
+grep -q "pr merge 7 --squash --match-head-commit abc123" <<< "$out" || fail "ready PR not merged"
+! LABELS="spec-approved visual-review" mm >/dev/null || fail "merged without visual-ok"
+LABELS="visual-review visual-ok" mm >/dev/null || fail "visual-ok PR not merged"
+! LABELS="needs-owner" mm >/dev/null || fail "merged a PR waiting on the owner"
+! FAILED=1 mm >/dev/null || fail "merged with a failed check"
+! DRAFT=true mm >/dev/null || fail "merged a draft"
+! BRANCH=000-roadmap mm >/dev/null || fail "merged the roadmap PR"
+! BRANCH=sync-v9.9.2 mm >/dev/null || fail "merged a Setout update"
+
 step "approval check"
 git switch -q main
 mkdir -p docs

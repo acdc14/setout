@@ -4,6 +4,7 @@ Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and m
 
 ## v0.2.0 (unreleased)
 
+- Opt-in auto-merge: Init asks merge [manual; auto] and the merge method [merge; squash, rebase], recorded in `CLAUDE.md`. With auto, the main session merges a change's PR through the new managed `.setout/merge.sh`, which refuses drafts, the roadmap and Setout updates, `needs-owner`, failed checks, and a `visual-review` PR without the new `visual-ok` label (set by the owner only). Migration: manual stays the default; to opt in, create the `visual-ok` label, add the Merge line to `CLAUDE.md` and allow `Bash(.setout/merge.sh:*)` in `.claude/settings.json`.
 - An approved spec edited only to apply a later owner decision (hand-off answer, review remark) keeps `spec-approved`, with a `- Owner decision:` line in Result citing where it was made. Edits Claude initiates still need the label again.
 - The monthly `Dependency review YYYY-MM` becomes `Maintenance review YYYY-MM`: vulnerabilities, patch and minor updates, deprecations, and a report of a newer Setout release. It isn't created in the month of Init. Migration: nothing to do; a month that already has a `Dependency review` doesn't get a second review.
 - UI lens, Spec: dense or overflowing surfaces (popups, rows, grids, menus) get their layout for the largest content in the spec, as an AC or mockup line; a layout the design system doesn't settle goes to the owner as `[!]`. New AC pattern for it.
