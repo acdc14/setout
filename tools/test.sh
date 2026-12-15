@@ -70,6 +70,11 @@ echo x >> .setout/README.md
 if .setout/sync.sh verify 2>/dev/null; then fail "verify missed an edit"; fi
 git checkout -q -- .setout/README.md
 
+step "release notice: silent while off, --now checks anyway"
+mkdir -p "$work/bin" && printf '#!/bin/sh\necho v99.0.0\n' > "$work/bin/gh" && chmod +x "$work/bin/gh"
+[ -z "$(PATH="$work/bin:$PATH" .setout/sync.sh check)" ] || fail "check spoke with updates off"
+PATH="$work/bin:$PATH" .setout/sync.sh check --now | grep -q "v99.0.0 available" || fail "check --now missed a newer release"
+
 step "approval check"
 git switch -q main
 mkdir -p docs

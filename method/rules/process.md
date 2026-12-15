@@ -92,7 +92,7 @@ Subagents report back when they finish: wait for the notification, never poll. R
 ## Method updates
 
 - Managed files (`.setout/` except `profile.md`, the agents, the CI workflow) are listed with their hashes in `.setout/setout.lock` and replaced on update. Seed files (`CLAUDE.md`, `.claude/settings.json`, `.setout/profile.md`, `docs/`, Dockerfile, compose, `tools/check.sh`) belong to the project: updates never touch them and only print the upstream changes as suggestions.
-- At session start, once 001 is done, if `docs/roadmap.md` has no `Dependency review YYYY-MM` for the current month, `setout-spec` adds it with the next NNN (`code.md`, Dependencies).
+- At session start, once 001 is done, if `docs/roadmap.md` has no `Maintenance review YYYY-MM` (or the older `Dependency review YYYY-MM`) for the current month, `setout-spec` adds it with the next NNN (`code.md`, Dependencies). Not in the month the roadmap PR merged: a new project's dependencies are current.
 - At session start, the project's `SessionStart` hook runs `.setout/sync.sh check`. It stays silent unless the release notice is on (Init, G), 14+ days have passed and a newer release exists. The date of the last check is kept per clone, untracked.
 - Updating: the user unpacks the new release anywhere; on branch `sync-vX.Y.Z`, `.setout/sync.sh apply <folder>` and a PR `chore: update Setout vX.Y.Z` with label `sync`, its CHANGELOG notes and the seed suggestions. No spec or number: it needs only the user's merge. An older release rolls back the same way. The unattended queue may prepare it when the user has unpacked it.
 - In 0.x, a minor release may break things and ships migration notes, applied as a normal change.
