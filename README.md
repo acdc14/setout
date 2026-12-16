@@ -1,8 +1,28 @@
-# Setout
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/acdc14/setout/main/identity/logo-dark.svg">
+    <img alt="Setout" src="https://raw.githubusercontent.com/acdc14/setout/main/identity/logo-light.svg" height="56">
+  </picture>
+</h1>
 
 > Mark out the work before you build it.
 
+[![CI](https://github.com/acdc14/setout/actions/workflows/test.yml/badge.svg)](https://github.com/acdc14/setout/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/acdc14/setout)](https://github.com/acdc14/setout/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Setout is a spec-driven development method for Claude Code. Every change starts as a spec you approve; agents build it, verify it against the spec and review it through lenses (security, UI, data, performance, testing, ops). Stack-agnostic: Claude proposes stacks from your answers and you pick. Beta (0.x): expect changes between minor versions.
+
+## How it works
+
+Each change goes through the same phases; ✋ marks where you decide:
+
+1. **Spec ✋**: an agent writes the change spec (goal, scope, acceptance criteria) in a draft PR. You approve it with the `spec-approved` label.
+2. **Build and verify**: Claude builds it on the branch, then runs the real product (browser, API, emulator) against the spec.
+3. **Review**: one reviewer per lens the change touches; a FAIL blocks the PR.
+4. **Merge ✋**: the PR is closed out with the spec updated, and you merge.
+
+CI enforces the approvals: a PR that changes code without an approved spec fails.
 
 ## Requirements
 
@@ -46,11 +66,22 @@ Delete every file listed in `.setout/setout.lock`, then `.setout/`; run `git con
 
 ## FAQ
 
-- **Other coding agents?** Not yet: Setout works with Claude Code only (its subagents, settings and commands). Support for other agents is planned.
-- **No GitHub?** Not supported: approvals are GitHub PR labels and merges, CI is GitHub Actions, and Init uses `gh`.
+- **Other coding agents?** Not yet: Setout works with Claude Code only (its subagents, settings and commands). Other agents are on the Roadmap.
+- **No GitHub?** Not yet: approvals are GitHub PR labels and merges, CI is GitHub Actions, and Init uses `gh`. Other hosts are on the Roadmap.
 - **Private repo without branch protection?** The `pre-push` hook rejects pushes to `main`; Init records the substitute in `docs/decisions.md`.
 - **What do the lenses block?** A reviewer's FAIL blocks the PR (a failed checklist item, or an acceptance criterion with no real test). CONCERNS are noted and never block. Only you can waive a FAIL.
 - **No Docker (e.g. a cloud session)?** Claude installs the versions pinned in the `Dockerfile` in that disposable environment; never on a machine you keep.
+
+## Roadmap
+
+- Git hosts other than GitHub.
+- Adopting an existing project.
+- Coding agents other than Claude Code.
+- Toward 1.0: Setout downloads and verifies releases itself.
+
+## Contributing
+
+Issues and pull requests are welcome. Improvements to the method should be generic, not tied to one project; CI (`tools/test.sh`, shellcheck) must pass.
 
 ## License
 
