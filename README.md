@@ -9,7 +9,7 @@
 
 [![CI](https://github.com/acdc14/setout/actions/workflows/test.yml/badge.svg)](https://github.com/acdc14/setout/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/acdc14/setout)](https://github.com/acdc14/setout/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 Setout is a spec-driven development method for Claude Code. Every change starts as a spec you approve; agents build it, verify it against the spec and review it through lenses (security, UI, data, performance, testing, ops). Stack-agnostic: Claude proposes stacks from your answers and you pick. Beta (0.x): expect changes between minor versions.
 
@@ -87,4 +87,6 @@ Report a vulnerability [privately](https://github.com/acdc14/setout/security/adv
 
 ## License
 
-MIT (`LICENSE`).
+Apache-2.0 (`LICENSE`, `NOTICE`); releases up to v0.2.5 are MIT.
+
+It covers Setout, not your project: what you build with it is yours, under the license you choose. That includes the files Setout starts for you (the seed files, and the `docs/` written from its formats): use them under any terms, with no attribution. The managed files listed in `.setout/setout.lock` stay under Apache-2.0.

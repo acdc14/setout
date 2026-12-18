@@ -15,7 +15,7 @@ Rules for working here (the method's own rules are for projects, not this repo):
 - `sync/manifest`: managed files and where they go in a project.
 - `tools/release.sh`: builds a release into `dist/`. `tools/test.sh`: end-to-end test of releases, updates and rollbacks (needs Docker).
 - `identity/`: name, logo and colors (not shipped in releases).
-- `LICENSE`: MIT, shipped as `.setout/LICENSE`.
+- `LICENSE` (Apache-2.0) and `NOTICE`, shipped in `.setout/`.
 
 ## Here
 

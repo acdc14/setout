@@ -5,6 +5,7 @@
 README.md                                      .setout/README.md
 CHANGELOG.md                                   .setout/CHANGELOG.md
 LICENSE                                        .setout/LICENSE
+NOTICE                                         .setout/NOTICE
 method/rules/                                  .setout/method/rules/
 method/lenses/                                 .setout/method/lenses/
 method/formats/                                .setout/method/formats/
