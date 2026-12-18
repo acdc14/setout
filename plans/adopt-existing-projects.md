@@ -1,6 +1,6 @@
 # Plan: adopting existing projects
 
-Status: phase 1 in progress. Planned for the next two minors (decision 10); version numbers are assigned when a release is cut.
+Status: phase 1 merged (#33 to #36), not released. Planned for the next two minors (decision 10); version numbers are assigned when a release is cut.
 
 ## Goal
 
@@ -62,7 +62,7 @@ The pre-check covers: clean tree, `gh` access and scope, Docker, managed paths, 
 ## Risks
 
 - **Promotion PRs** (`develop` to `main`) run `approval` too and have no spec. To solve with adoption, without trusting the branch name alone: a fork's branch can have the same name.
-- **Husky** sets `core.hooksPath` again on each dependency install, which would turn Setout's hooks off. To check in phase 1: how to chain with it without editing its files. CI still runs the check either way.
+- **Husky** runs `git config core.hooksPath .husky/_` on each dependency install, which turns Setout's hooks off (read in its 9.1.7 source). Running its hooks after Setout's already works (`sync.sh hooks .husky/_`). Proposed, pending the owner: the adoption PR suggests adding `&& git config core.hooksPath .setout/hooks` to the project's `prepare` script, which also enables Setout's hooks for every teammate.
 - **Hooks are per clone:** every teammate has to enable them; `run-check.sh` only warns.
 - **Inferred docs can be wrong.** Each inferred line is marked until the owner confirms it.
 - **Large histories** make gitleaks slow on every commit. Measure it in phase 4.
