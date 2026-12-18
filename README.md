@@ -83,6 +83,8 @@ Delete every file listed in `.setout/setout.lock`, then `.setout/`; run `git con
 
 Issues and pull requests are welcome. Improvements to the method should be generic, not tied to one project; CI (`tools/test.sh`, shellcheck) must pass.
 
+Report a vulnerability [privately](https://github.com/acdc14/setout/security/advisories/new), not in an issue.
+
 ## License
 
 MIT (`LICENSE`).
