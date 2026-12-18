@@ -49,7 +49,7 @@ The pre-check covers: clean tree, `gh` access and scope, Docker, managed paths, 
 - `.setout/adopt.sh check|install <project>` (managed), run from the unpacked release. Bash and git, like `sync.sh`; `check` never writes to the project.
 - `method/adopt.md`: the flow and the questions, reusing Init's blocks. `init.md` stays for new projects.
 - `setout.lock` gets `branch`, `adopted-pr` and `hooks` fields. Missing means `main`, none and none, so existing projects don't change. `sync.sh apply` rewrites the lock with a fixed set of fields today: it has to keep these.
-- Workflows are managed and hashed, so the branch can't be written into them: they compare with the repo's default branch at run time.
+- Workflows are managed and hashed, so `sync.sh branch` writes the branch into them and updates their hashes in the project's lock, and `apply` does it again on each update. Comparing at run time would leave a skipped `check` on every push, which GitHub can count as passed.
 - `.setout/hooks/` gets a forwarder for each client hook git supports, so the project's other hooks (`commit-msg`…) still run.
 
 ## Phases
@@ -61,6 +61,7 @@ The pre-check covers: clean tree, `gh` access and scope, Docker, managed paths, 
 
 ## Risks
 
+- **Promotion PRs** (`develop` to `main`) run `approval` too and have no spec. To solve with adoption, without trusting the branch name alone: a fork's branch can have the same name.
 - **Husky** sets `core.hooksPath` again on each dependency install, which would turn Setout's hooks off. To check in phase 1: how to chain with it without editing its files. CI still runs the check either way.
 - **Hooks are per clone:** every teammate has to enable them; `run-check.sh` only warns.
 - **Inferred docs can be wrong.** Each inferred line is marked until the owner confirms it.
