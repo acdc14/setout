@@ -168,4 +168,13 @@ out=$(.setout/run-check.sh --base "$base") || fail "code PR check failed"
 grep -qx "== tools/check.sh" <<< "$out" || fail "code PR skipped tools/check.sh"
 git switch -q main
 
+step "check in its own container, next to a compose.yaml without an app service"
+git switch -q -c own-check
+mv Dockerfile Dockerfile.check
+printf 'services:\n  check:\n    build:\n      context: .\n      dockerfile: Dockerfile.check\n    volumes:\n      - .:/app\n' > compose.check.yaml
+printf 'services:\n  web:\n    image: example.invalid/none\n' > compose.yaml
+out=$(.setout/run-check.sh 2>&1) || fail "check failed in its own container: $out"
+grep -qx "RUN-CHECK OK" <<< "$out" || fail "check didn't finish in its own container"
+out=$(.setout/run-check.sh --base "$base" 2>&1) || fail "check with a base failed in its own container"
+
 echo "test: OK"
