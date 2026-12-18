@@ -23,7 +23,7 @@ Not in scope: hosts other than GitHub (`host-neutral.md`, its own plan), project
 ## Decisions (owner, 2026-12-18)
 
 1. **Existing code is accepted as is.** Only new changes follow the method. Serious problems seen while adopting become proposed changes.
-2. **Old PRs don't count.** Adoption records the last existing PR number; PRs up to it are ignored for numbering, duplicates and auto-merge. Changes start at `001`.
+2. **Old PRs don't count.** Adoption records the last existing PR number; PRs up to it are ignored for numbering, duplicates and auto-merge, and those still open need no spec: they finish as they started. Changes start at `001`.
 3. **Files.** Project-owned files are never overwritten: Claude proposes the missing lines in the adoption PR. Setout's workflows are renamed, in every project, to `setout-check.yml`, `setout-e2e.yml` and `setout-approval.yml`. Job names stay (`check`, `e2e`, `approval`), so branch protection keeps working; an existing job with one of those names stops the pre-check, which proposes renaming it.
 4. **The check has its own container.** Adoption adds `Dockerfile.check` and `compose.check.yaml` (project-owned), with the versions the project uses. `run-check.sh` uses them when present, else the `app` service as today.
 5. **Existing hooks are kept.** Setout's run first, then the project's.
@@ -66,6 +66,5 @@ The pre-check covers: clean tree, `gh` access and scope, Docker, managed paths, 
 
 ## Open questions
 
-1. **PRs open at adoption:** exempt from the approval, so they finish as they started (recommended), or they need a spec.
-2. **Dependency bots** (Dependabot, Renovate): their PRs change code with no spec, so `approval` fails. The owner labels the ones they accept (recommended: the method already asks for approval of dependencies), or they are exempt.
-3. **Releases:** phase 1 as its own minor, tried on existing projects before adoption builds on it (recommended), or everything in one.
+1. **Dependency bots** (Dependabot, Renovate): their PRs change code with no spec, so `approval` fails. The owner labels the ones they accept (recommended: the method already asks for approval of dependencies), or they are exempt.
+2. **Releases:** phase 1 as its own minor, tried on existing projects before adoption builds on it (recommended), or everything in one.
