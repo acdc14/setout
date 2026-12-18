@@ -69,11 +69,50 @@ grep -qx -- "- Test update." <<< "$out" || fail "rolled-back notes missing"
 git add -A
 .setout/sync.sh verify
 
+step "the project's own hooks run after Setout's"
+g commit -qm "chore: roll back"
+mkdir -p .own/_
+cat > .own/_/pre-commit <<'HOOK'
+#!/bin/sh
+hook=${0##*/}
+echo "$hook $*" >> "$HOOK_LOG"
+[ "$hook" != pre-push ] || cat >> "$HOOK_LOG"
+[ "${HOOK_FAIL:-}" != "$hook" ]
+HOOK
+cp .own/_/pre-commit .own/_/commit-msg
+cp .own/_/pre-commit .own/_/pre-push
+chmod +x .own/_/*
+export HOOK_LOG="$work/hook-log"
+g commit -q --allow-empty -m "chore: no project hooks set"
+[ ! -e "$HOOK_LOG" ] || fail "ran hooks the project didn't set"
+! .setout/sync.sh hooks .setout/hooks 2>/dev/null || fail "took Setout's hooks as the project's"
+.setout/sync.sh hooks .own/_
+g add -A && g commit -qm "chore: own hooks"
+grep -q "^pre-commit" "$HOOK_LOG" || fail "project pre-commit didn't run"
+grep -q "^commit-msg .*COMMIT_EDITMSG" "$HOOK_LOG" || fail "project commit-msg didn't get git's arguments"
+! HOOK_FAIL=pre-commit g commit -q --allow-empty -m x 2>/dev/null || fail "project pre-commit didn't block"
+! HOOK_FAIL=commit-msg g commit -q --allow-empty -m x 2>/dev/null || fail "project commit-msg didn't block"
+git init -q --bare "$work/remote.git"
+git push -q "$work/remote.git" HEAD:refs/heads/topic
+grep -q "^HEAD .* refs/heads/topic " "$HOOK_LOG" || fail "project pre-push didn't get git's input"
+! HOOK_FAIL=pre-push git push -q "$work/remote.git" HEAD:refs/heads/topic2 2>/dev/null || fail "project pre-push didn't block"
+: > "$HOOK_LOG"
+! git push -q "$work/remote.git" HEAD:refs/heads/main 2>/dev/null || fail "pushed to main"
+[ ! -s "$HOOK_LOG" ] || fail "project pre-push ran on a rejected push"
+cp .own/_/commit-msg .git/hooks/ && .setout/sync.sh hooks .git/hooks
+g commit -q --allow-empty -m "chore: hooks in .git/hooks"
+grep -q "^commit-msg" "$HOOK_LOG" || fail "hooks in .git/hooks didn't run"
+.setout/sync.sh hooks none
+! grep -q "^hooks " .setout/setout.lock || fail "hooks none left the setting"
+rm -rf .own && g commit -qam "chore: no own hooks"
+
 step "default branch with another name"
 cp -r "$work/project" "$work/trunk"
 cd "$work/trunk"
-g commit -qm "chore: roll back"
 ! .setout/sync.sh branch 'a b' 2>/dev/null || fail "took an invalid branch name"
+.setout/sync.sh branch v1
+.setout/sync.sh branch release/1.0
+grep -qxF '    branches: ["release/1.0"]' .github/workflows/setout-check.yml || fail "branch with a slash not written"
 .setout/sync.sh branch trunk
 g commit -qam "chore: default branch" && git branch -q trunk
 on_trunk() { grep -qxF '    branches: ["trunk"]' .github/workflows/setout-check.yml && grep -qxF '    branches: ["trunk"]' .github/workflows/setout-e2e.yml; }

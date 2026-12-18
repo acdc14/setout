@@ -15,6 +15,7 @@ templates/project/.setout/sync.sh              .setout/sync.sh
 templates/project/.setout/approval.sh         .setout/approval.sh
 templates/project/.setout/merge.sh            .setout/merge.sh
 templates/project/.setout/ci-checked.sh       .setout/ci-checked.sh
+templates/project/.setout/project-hook.sh      .setout/project-hook.sh
 templates/project/.setout/run-check.sh         .setout/run-check.sh
 templates/project/.claude/agents/              .claude/agents/
 templates/project/.github/workflows/setout-approval.yml .github/workflows/setout-approval.yml
