@@ -1,6 +1,6 @@
 # Plan: adopting existing projects
 
-Status: draft, not started. Planned for the next minor; version numbers are assigned when a release is cut.
+Status: phase 1 in progress. Planned for the next two minors (decision 10); version numbers are assigned when a release is cut.
 
 ## Goal
 
@@ -31,6 +31,7 @@ Not in scope: hosts other than GitHub (`host-neutral.md`, its own plan), project
 7. **Any default branch name**, taken from GitHub. One branch only: a `develop` to `main` promotion stays outside Setout.
 8. **Labels.** None is deleted; missing ones are created. Informative ones (`security`, `ui`, `data`, `performance`, `ops`) are reused. If one with an effect exists (`spec-approved`, `sync`, `visual-review`, `visual-ok`, `needs-owner`, `e2e`), the pre-check stops and proposes a new name for the project's; GitHub keeps it on its issues and PRs. Nothing is renamed without the owner's OK.
 9. **Dependency bots** (Dependabot, Renovate) aren't exempt: their PRs change code with no spec, so the owner adds `spec-approved` to the ones they accept.
+10. **Two releases:** phase 1 in its own minor, tried on existing projects by a sync PR; adoption in the next one, on top of it.
 
 ## Flow
 
@@ -64,7 +65,3 @@ The pre-check covers: clean tree, `gh` access and scope, Docker, managed paths, 
 - **Hooks are per clone:** every teammate has to enable them; `run-check.sh` only warns.
 - **Inferred docs can be wrong.** Each inferred line is marked until the owner confirms it.
 - **Large histories** make gitleaks slow on every commit. Measure it in phase 4.
-
-## Open questions
-
-1. **Releases:** phase 1 as its own minor, tried on existing projects before adoption builds on it (recommended), or everything in one.
