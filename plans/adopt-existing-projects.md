@@ -30,6 +30,7 @@ Not in scope: hosts other than GitHub (`host-neutral.md`, its own plan), project
 6. **Old secrets are reviewed once.** The owner classifies each gitleaks finding and revokes the real ones. Reviewed findings go in `.gitleaksignore` (fingerprints, never values). A real key not revoked yet isn't ignored: it becomes the first proposed change, and adoption waits for the owner.
 7. **Any default branch name**, taken from GitHub. One branch only: a `develop` to `main` promotion stays outside Setout.
 8. **Labels.** None is deleted; missing ones are created. Informative ones (`security`, `ui`, `data`, `performance`, `ops`) are reused. If one with an effect exists (`spec-approved`, `sync`, `visual-review`, `visual-ok`, `needs-owner`, `e2e`), the pre-check stops and proposes a new name for the project's; GitHub keeps it on its issues and PRs. Nothing is renamed without the owner's OK.
+9. **Dependency bots** (Dependabot, Renovate) aren't exempt: their PRs change code with no spec, so the owner adds `spec-approved` to the ones they accept.
 
 ## Flow
 
@@ -66,5 +67,4 @@ The pre-check covers: clean tree, `gh` access and scope, Docker, managed paths, 
 
 ## Open questions
 
-1. **Dependency bots** (Dependabot, Renovate): their PRs change code with no spec, so `approval` fails. The owner labels the ones they accept (recommended: the method already asks for approval of dependencies), or they are exempt.
-2. **Releases:** phase 1 as its own minor, tried on existing projects before adoption builds on it (recommended), or everything in one.
+1. **Releases:** phase 1 as its own minor, tried on existing projects before adoption builds on it (recommended), or everything in one.
