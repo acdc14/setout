@@ -28,7 +28,7 @@ CI enforces the approvals: a PR that changes code without an approved spec fails
 
 - Claude Code, git, the GitHub CLI (`gh`, logged in with the `workflow` scope) and Docker with Compose v2.13 or later. Nothing else is installed on the host: every project command runs in its container.
 - A GitHub account: approvals are PR labels and owner merges (or an opt-in auto-merge once nothing waits on the owner).
-- Linux or WSL2 (macOS untested).
+- Linux, or Windows with WSL2. No other system is supported.
 
 ## Start a project
 
