@@ -40,6 +40,7 @@ git config core.hooksPath .setout/hooks
 g add -A && g commit -qm "chore: initial"
 .setout/sync.sh verify
 [ -e .setout/templates/.setout/profile.md ] || fail "release lacks the profile template"
+[ -e .setout/LICENSE ] && [ -e .setout/NOTICE ] || fail "release lacks LICENSE or NOTICE"
 [ ! -e .setout/templates/.gitignore ] && [ -e .setout/templates/gitignore ] || fail "pristine .gitignore copy not dotless"
 
 step "apply refuses main"
