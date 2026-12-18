@@ -91,6 +91,8 @@ grep -q "pr merge 7 --squash --match-head-commit abc123" <<< "$out" || fail "rea
 LABELS="visual-review visual-ok" mm >/dev/null || fail "visual-ok PR not merged"
 ! LABELS="needs-owner" mm >/dev/null || fail "merged a PR waiting on the owner"
 ! FAILED=1 mm >/dev/null || fail "merged with a failed check"
+BRANCH=1000-thing mm >/dev/null || fail "change past 999 not merged"
+! BRANCH=0100-thing mm >/dev/null || fail "merged a number with an extra zero"
 ! DRAFT=true mm >/dev/null || fail "merged a draft"
 ! BRANCH=000-roadmap mm >/dev/null || fail "merged the roadmap PR"
 ! BRANCH=sync-v9.9.2 mm >/dev/null || fail "merged a Setout update"
@@ -98,8 +100,8 @@ LABELS="visual-review visual-ok" mm >/dev/null || fail "visual-ok PR not merged"
 step "approval check"
 git switch -q main
 mkdir -p docs
-printf '| # | Change | Depends on | Size | Status |\n|---|---|---|---|---|\n| 001 | Setup | - | S | approved |\n| 002 | Next | 001 | S | needs-approval |\n' > docs/roadmap.md
-mkdir -p docs/changes/archive && touch docs/changes/archive/001-setup.md docs/changes/002-next.md
+printf '| # | Change | Depends on | Size | Status |\n|---|---|---|---|---|\n| 001 | Setup | - | S | approved |\n| 002 | Next | 001 | S | needs-approval |\n| 1000 | Late | 001 | S | approved |\n| 1001 | Later | 1000 | S | needs-approval |\n' > docs/roadmap.md
+mkdir -p docs/changes/archive && touch docs/changes/archive/001-setup.md docs/changes/002-next.md docs/changes/1000-late.md
 g add docs && g commit -qm "docs: roadmap"
 base=$(git rev-parse HEAD)
 pr() { # <branch> <labels> <file to change> [<other open branches>]: run approval.sh on a fresh branch from main
@@ -114,6 +116,11 @@ pr 004-labeled "spec-approved" app.txt || fail "labeled change was refused"
 ! pr 002-other "" docs/other.md || fail "number of a change file on main was reused"
 ! pr 005-mine "spec-approved" app.txt "005-theirs" || fail "number of another open PR was reused"
 pr 006-mine "spec-approved" app.txt "006-mine 007-other" || fail "own branch counted as a clash"
+pr 1000-late "" app.txt "100-early" || fail "change past 999 approved in the roadmap was refused"
+! pr 1001-later "" app.txt || fail "change past 999 pending approval passed"
+! pr 1000-other "spec-approved" app.txt || fail "number past 999 of a change file on main was reused"
+! pr 1002-mine "spec-approved" app.txt "1002-theirs" || fail "number past 999 of another open PR was reused"
+pr 100-early "spec-approved" app.txt "1000-late" || fail "100 clashed with 1000"
 ! pr feature-x "" app.txt || fail "branch without a change number passed"
 pr sync-v9.9.2 "sync" app.txt || fail "sync PR was refused"
 pr 003-spec "" docs/changes.md || fail "docs-only PR was refused"
