@@ -28,7 +28,7 @@ Semver, 0.x while in beta (`CHANGELOG.md` explains patch and minor). The `.zip` 
 
 1. Changelog entry `## vX.Y.Z (YYYY-MM-DD)` at the top of `CHANGELOG.md`, in its own PR (`docs: release vX.Y.Z changelog entry`); merge it.
 2. On the updated `main`: `git tag -a vX.Y.Z -m vX.Y.Z`, then `tools/release.sh vX.Y.Z` (after the tag, or it warns that HEAD isn't tagged).
-3. `git push origin vX.Y.Z`, then `gh release create vX.Y.Z --title vX.Y.Z --notes-file <the entry's body> dist/setout-vX.Y.Z.zip dist/setout-vX.Y.Z.tar.gz`.
+3. `git push origin vX.Y.Z`, then `gh release create vX.Y.Z --title vX.Y.Z --notes-file <notes> dist/setout-vX.Y.Z.zip dist/setout-vX.Y.Z.tar.gz`. The notes are the entry's body under a first line: "Download `setout-vX.Y.Z.zip` or `setout-vX.Y.Z.tar.gz`; the "Source code" archives can't be installed."
 4. Check: `gh release download vX.Y.Z` matches `dist/`.
 
 For now releases are built locally. Planned: build them in CI from the pushed tag (a workflow runs `tools/release.sh` and creates the release with its assets), so a release doesn't depend on one machine's tree.
