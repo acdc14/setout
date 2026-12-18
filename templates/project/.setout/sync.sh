@@ -5,6 +5,8 @@
 #   updates on|off      turn the release notice on or off
 #   branch <name>       the project's default branch, when it isn't main: kept in setout.lock and
 #                       written into the managed workflows that run on its pushes
+#   hooks <folder>|none the project's own git hooks, run after Setout's (.git/hooks, .husky/_…):
+#                       kept in setout.lock, used by .setout/project-hook.sh
 #   check [--now]       release notice: with updates on and 14+ days since the last check,
 #                       report a newer release on GitHub (needs gh); otherwise silent.
 #                       --now checks at once, with updates on or off (Maintenance review).
@@ -42,7 +44,7 @@ files() { # <lock>: "<sha256> <path>" per managed file
 set_field() { # <name> <value>, in the project lock (temp + rename)
   local tmp="$lock.tmp"
   if grep -q "^$1 " "$lock"; then
-    sed "s/^$1 .*/$1 $2/" "$lock" > "$tmp"
+    sed "s|^$1 .*|$1 $2|" "$lock" > "$tmp"
   else
     { cat "$lock"; echo "$1 $2"; } > "$tmp"
   fi
@@ -180,6 +182,19 @@ branch() {
   echo "setout: default branch $1"
 }
 
+hooks() {
+  [ $# -eq 1 ] && [[ $1 =~ ^[A-Za-z0-9._/-]+$ ]] || die "usage: hooks <folder>|none"
+  local dir=${1%/}
+  [ "$dir" != .setout/hooks ] || die "that is Setout's own hooks folder"
+  if [ "$dir" = none ]; then
+    sed '/^hooks /d' "$lock" > "$lock.tmp"
+    mv "$lock.tmp" "$lock"
+  else
+    set_field hooks "$dir"
+  fi
+  echo "setout: project hooks $dir"
+}
+
 check() {
   [ "$(field "$lock" updates)" = on ] || [ "${1:-}" = --now ] || return 0
   local file last source current latest
@@ -206,6 +221,7 @@ case $cmd in
   apply) apply "$@" ;;
   updates) updates "$@" ;;
   branch) branch "$@" ;;
+  hooks) hooks "$@" ;;
   check) check "$@" ;;
-  *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 2 ;;
+  *) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac
