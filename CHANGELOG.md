@@ -2,6 +2,13 @@
 
 Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and may break things (with migration notes) · 1.0 once the format is stable.
 
+## v0.3.1 (2026-12-18)
+
+- A spec the user approves in a session gets `spec-approved` from Claude without asking again, with a PR comment saying where it was approved; two rules disagreed. The approval must be explicit and about that spec.
+- The label goes on before any code is pushed, so the `approval` check doesn't fail on a change that is already approved. With auto-merge, `.setout/merge.sh` runs without asking again.
+- Setout supports Linux and Windows with WSL2 only: macOS was never tested, and `sync.sh` drops its `shasum` fallback.
+- Migration: nothing to do.
+
 ## v0.3.0 (2026-12-18)
 
 - Setout's license changes from MIT to Apache-2.0, with a new managed file, `.setout/NOTICE`. Releases up to v0.2.5 stay MIT. It covers Setout only: a project keeps its own license, and the seed files and `docs/` Setout starts in it can be used under any terms (`README.md`, License).
