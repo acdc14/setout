@@ -32,7 +32,7 @@ CI enforces the approvals: a PR that changes code without an approved spec fails
 
 ## Start a project
 
-1. Download `setout-vX.Y.Z.zip` (or `.tar.gz`) from the Releases page and unpack it; rename the folder to your project.
+1. Download `setout-vX.Y.Z.zip` (or `.tar.gz`) from the Releases page (not "Source code": those archives can't be installed) and unpack it; rename the folder to your project.
 2. Optional: copy a filled `.setout/profile.md` from another project to skip the profile questions.
 3. Open Claude Code in the folder and say "run Init". Init asks about the product in short rounds, sets up git and the GitHub repo, and opens a roadmap PR with every v1 change spec.
 4. Review the roadmap PR and tell the session you approve it (or label it `spec-approved` on GitHub and tell the session); it marks the changes approved and the PR ready, then you merge it. Then build changes one by one, or say "run the queue" (also headless: `claude -p "run the queue"`) to build up to 3 approved changes in a row.
