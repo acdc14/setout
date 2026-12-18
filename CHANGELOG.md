@@ -2,6 +2,13 @@
 
 Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and may break things (with migration notes) · 1.0 once the format is stable.
 
+## v0.3.0 (2026-12-18)
+
+- Setout's license changes from MIT to Apache-2.0, with a new managed file, `.setout/NOTICE`. Releases up to v0.2.5 stay MIT. It covers Setout only: a project keeps its own license, and the seed files and `docs/` Setout starts in it can be used under any terms (`README.md`, License).
+- Change numbers can pass 999: `approval.sh` and `merge.sh` only took 3 digits, so change `1000` lost its roadmap approval, its duplicate check and auto-merge. Numbers keep their zeros up to 3 digits (`007`) and are compared as numbers.
+- `README.md` says which release files to download: the "Source code" archives can't be installed.
+- Migration: nothing to do.
+
 ## v0.2.5 (2026-12-18)
 
 - Documentation only. `README.md`: logo, badges, how it works, roadmap, contributing and how to report a vulnerability. `LICENSE` names the copyright holder, and the v0.1.x changelog entries have their dates. Migration: nothing to do.
