@@ -69,6 +69,33 @@ grep -qx -- "- Test update." <<< "$out" || fail "rolled-back notes missing"
 git add -A
 .setout/sync.sh verify
 
+step "default branch with another name"
+cp -r "$work/project" "$work/trunk"
+cd "$work/trunk"
+g commit -qm "chore: roll back"
+! .setout/sync.sh branch 'a b' 2>/dev/null || fail "took an invalid branch name"
+.setout/sync.sh branch trunk
+g commit -qam "chore: default branch" && git branch -q trunk
+on_trunk() { grep -qxF '    branches: ["trunk"]' .github/workflows/setout-check.yml && grep -qxF '    branches: ["trunk"]' .github/workflows/setout-e2e.yml; }
+on_trunk || fail "workflows don't run on the default branch"
+.setout/sync.sh verify
+push() { echo "refs/heads/x 1 refs/heads/$1 0" | .setout/hooks/pre-push 2>/dev/null; }
+! push trunk || fail "pre-push let a push to the default branch through"
+push main || fail "pre-push rejected a branch that isn't the default"
+git switch -q trunk
+! .setout/sync.sh apply "$work/repo/dist/setout-v9.9.1" 2>/dev/null || fail "apply ran on the default branch"
+git switch -qc sync-trunk
+.setout/sync.sh apply "$work/repo/dist/setout-v9.9.1" >/dev/null
+on_trunk || fail "update lost the default branch in the workflows"
+[ "$(grep -cxE 'branch trunk|updates off' .setout/setout.lock)" = 2 ] || fail "update lost the project's settings"
+.setout/sync.sh verify
+.setout/sync.sh branch main
+cmp .github/workflows/setout-check.yml "$work/repo/dist/setout-v9.9.1/.github/workflows/setout-check.yml" || fail "back on main, the workflow isn't the released one"
+.setout/sync.sh verify
+cd "$work/project"
+push() { echo "refs/heads/x 1 refs/heads/$1 0" | .setout/hooks/pre-push 2>/dev/null; }
+! push main || fail "pre-push let a push to main through"
+
 step "edited managed file fails verify"
 echo x >> .setout/README.md
 if .setout/sync.sh verify 2>/dev/null; then fail "verify missed an edit"; fi
