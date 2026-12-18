@@ -2,6 +2,10 @@
 
 Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and may break things (with migration notes) · 1.0 once the format is stable.
 
+## v0.2.5 (2026-12-18)
+
+- Documentation only. `README.md`: logo, badges, how it works, roadmap, contributing and how to report a vulnerability. `LICENSE` names the copyright holder, and the v0.1.x changelog entries have their dates. Migration: nothing to do.
+
 ## v0.2.4 (2026-12-14)
 
 - `e2e` gets the same skip as `check` (v0.2.3): with `SETOUT_E2E=every-pr`, a push to `main` already checked on its PR skips e2e. The logic moves to a new managed script, `.setout/ci-checked.sh`, used by both workflows; a run that skipped itself (any label fires `e2e`) no longer counts as the job's result. `e2e.yml` gains `pull-requests: read` and `checks: read`.
