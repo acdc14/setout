@@ -19,7 +19,7 @@ Roadmap status updates ride along with the change's next commit; a commit of the
 
 GitHub doesn't let a PR's author approve it, so approvals are signals:
 
-- Spec = label `spec-approved` on the PR. The user adds it, or approves the spec in a session: Claude then adds it without asking again, and says in a PR comment where it was approved (session and date). The approval must be explicit and about that spec; a yes to something else doesn't count, and when in doubt Claude asks. Never on its own.
+- Spec = label `spec-approved` on the PR. The user adds it, or approves the spec in a session: Claude then adds it without asking again, and records it in the Result of each change approved, `- Approved: in session, <date>`, with no PR comment. The approval must be explicit and about that spec; a yes to something else doesn't count, and when in doubt Claude asks. Never on its own.
 - The label goes on before any code is pushed: when the PR is opened, if the spec is already approved by then. Otherwise the `approval` check fails until it's added.
 - At session start, Claude checks the open PRs with `spec-approved` whose changes aren't `approved` in `roadmap.md` yet (labeled on GitHub without telling the session) and brings their statuses up to date in those PRs.
 - Final = the user's merge. Claude never merges, except through `.setout/merge.sh` in a project with auto-merge (Merge): there the final approvals are `spec-approved` and, for UI changes, `visual-ok`.
