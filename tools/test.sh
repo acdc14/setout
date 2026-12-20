@@ -146,21 +146,58 @@ mkdir -p "$work/bin" && printf '#!/bin/sh\necho v99.0.0\n' > "$work/bin/gh" && c
 PATH="$work/bin:$PATH" .setout/sync.sh check --now | grep -q "v99.0.0 available" || fail "check --now missed a newer release"
 
 step "auto-merge refuses unless nothing waits on the owner"
+# A fake gh that runs the script's own --jq filters on made-up answers.
 cat > "$work/bin/gh" <<'GH'
-#!/bin/sh
+#!/bin/bash
+filter=${*: -1}
+run() { if command -v jq >/dev/null; then jq -r "$filter"; else docker run --rm -i ghcr.io/jqlang/jq:1.7.1 -r "$filter"; fi; }
 case "$1 $2" in
-  "pr view") printf '%s\n' "state=OPEN" "draft=${DRAFT:-false}" "branch=${BRANCH:-005-thing}" "head=abc123" \
-    "mergeable=CLEAN" "labels= ${LABELS:-spec-approved} " "checks=2" "failed=${FAILED:-0}" ;;
+  "pr view")
+    labels=$(printf '{"name":"%s"},' ${LABELS:-spec-approved})
+    run <<< "{\"state\":\"OPEN\",\"isDraft\":${DRAFT:-false},\"headRefName\":\"${BRANCH:-005-thing}\",\"headRefOid\":\"abc123\",
+      \"mergeStateStatus\":\"${STATE:-CLEAN}\",\"labels\":[${labels%,}],\"statusCheckRollup\":[${CHECKS-$OK}]}" ;;
+  "api "*/commits/abc123/check-runs*) run <<< "{\"check_runs\":[${E2E:-}]}" ;;
+  "api "*/variables/SETOUT_E2E) [ -n "${MODE:-}" ] || { echo '{"message":"Not Found"}'; exit 1; }; run <<< "{\"value\":\"$MODE\"}" ;;
   "pr merge") echo "gh $*" ;;
+  *) exit 1 ;;
 esac
 GH
+ck() { # <workflow> <name> <conclusion, or empty while it runs> <minute>: a check in the PR's list
+  printf '{"__typename":"CheckRun","workflowName":"%s","name":"%s","status":"%s","conclusion":"%s","startedAt":"2026-01-01T00:%s:00Z"}' \
+    "$1" "$2" "$([ -n "$3" ] && echo COMPLETED || echo IN_PROGRESS)" "$3" "$4"
+}
+er() { # <id> <conclusion, or empty while it runs>: an E2E run on the commit
+  printf '{"id":%s,"app":{"slug":"github-actions"},"status":"%s","conclusion":%s}' \
+    "$1" "$([ -n "$2" ] && echo completed || echo in_progress)" "$([ -n "$2" ] && echo "\"$2\"" || echo null)"
+}
+OK=$(ck check check SUCCESS 01)
+export OK
 mm() { PATH="$work/bin:$PATH" .setout/merge.sh 7 squash 2>/dev/null; }
 out=$(mm || true)
 grep -q "pr merge 7 --squash --match-head-commit abc123" <<< "$out" || fail "ready PR not merged"
 ! LABELS="spec-approved visual-review" mm >/dev/null || fail "merged without visual-ok"
 LABELS="visual-review visual-ok" mm >/dev/null || fail "visual-ok PR not merged"
 ! LABELS="needs-owner" mm >/dev/null || fail "merged a PR waiting on the owner"
-! FAILED=1 mm >/dev/null || fail "merged with a failed check"
+! CHECKS="" mm >/dev/null || fail "merged without checks"
+! CHECKS="$(ck check check FAILURE 01)" mm >/dev/null || fail "merged with a failed check"
+! CHECKS="$(ck check check "" 01)" mm >/dev/null || fail "merged with a check running"
+CHECKS="$(ck approval approval CANCELLED 01),$(ck approval approval SUCCESS 02)" STATE=UNSTABLE mm >/dev/null || fail "an old cancelled run blocked the merge"
+! CHECKS="$(ck check check SUCCESS 01),$(ck check check CANCELLED 02)" mm >/dev/null || fail "merged with the last run cancelled"
+! CHECKS="$(ck check check FAILURE 01),$(ck check check SKIPPED 02)" mm >/dev/null || fail "a skipped run hid a failure"
+! CHECKS="$(ck one test FAILURE 01),$(ck two test SUCCESS 02)" mm >/dev/null || fail "another workflow's check hid a failure"
+CHECKS="$OK,{\"__typename\":\"StatusContext\",\"context\":\"ext\",\"state\":\"SUCCESS\",\"startedAt\":\"2026-01-01T00:01:00Z\"}" mm >/dev/null || fail "passed commit status blocked the merge"
+! CHECKS="$OK,{\"__typename\":\"StatusContext\",\"context\":\"ext\",\"state\":\"PENDING\",\"startedAt\":\"2026-01-01T00:01:00Z\"}" mm >/dev/null || fail "merged with a commit status pending"
+for state in BLOCKED DIRTY BEHIND; do ! STATE=$state mm >/dev/null || fail "merged a PR that is $state"; done
+E2E="$(er 1 skipped)" mm >/dev/null || fail "skipped E2E blocked a PR without the label"
+! LABELS="spec-approved e2e" mm >/dev/null || fail "merged with the label e2e and no E2E"
+! LABELS="spec-approved e2e" E2E="$(er 1 skipped)" mm >/dev/null || fail "merged with the label e2e and the E2E skipped"
+LABELS="spec-approved e2e" E2E="$(er 1 skipped)" MODE=local mm >/dev/null || fail "local E2E blocked the merge"
+! LABELS="spec-approved e2e" E2E="$(er 1 cancelled),$(er 2 skipped)" mm >/dev/null || fail "merged with the E2E cancelled"
+! LABELS="spec-approved e2e" E2E="$(er 1 failure),$(er 2 skipped)" mm >/dev/null || fail "a skipped E2E hid a failed one"
+! LABELS="spec-approved e2e" E2E="$(er 1 success),$(er 2 "")" mm >/dev/null || fail "merged with the E2E running"
+# Started by hand: passed on the commit, while the PR still lists the cancelled one.
+LABELS="spec-approved e2e" E2E="$(er 1 cancelled),$(er 2 skipped),$(er 3 success)" STATE=UNSTABLE \
+  CHECKS="$OK,$(ck e2e e2e CANCELLED 01),$(ck e2e e2e SKIPPED 02)" mm >/dev/null || fail "E2E started by hand not accepted"
 BRANCH=1000-thing mm >/dev/null || fail "change past 999 not merged"
 ! BRANCH=0100-thing mm >/dev/null || fail "merged a number with an extra zero"
 ! DRAFT=true mm >/dev/null || fail "merged a draft"
