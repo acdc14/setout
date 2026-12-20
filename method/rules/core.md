@@ -20,7 +20,7 @@ Read before the matching work (not loaded by default):
 
 Owner defaults (GitHub owner, app id prefix, host environment, default languages and privacy laws) come from the owner profile, `.setout/profile.md`: local, never committed, used by Init. The values a project uses are recorded in its docs (`product.md`, `decisions.md`). Brand and logos are asked at Init, never assumed.
 
-A rule can be waived for a project only by the user: recorded in `docs/decisions.md` `## Exceptions` (rule, reason, date).
+A rule can be waived for a project only by the user: recorded in `docs/decisions.md` `## Exceptions` (rule, reason, date). That file holds only what applies today: a replaced decision or exception moves to `docs/decisions-archive.md` (`../formats/decisions.md`).
 
 Personal vs project: the owner's personal preferences govern only their machine, the chat and their identity. Anything in the repo or shared is a project rule (`CLAUDE.md` conventions, `decisions.md`). For shared things, project > method > personal. When a project overrides a personal preference, say so once (e.g. "your preference X doesn't apply here: the project defines Y, decisions.md, date"); changing it is a normal change.
 
@@ -74,4 +74,4 @@ A change is done when the project's check command passes, its Result is filled i
 - **Spec** (`docs/changes/NNN-name.md`, applied to `docs/specs/` when done): what changes and its acceptance criteria.
 - **Plan** (the change file's Plan): files, components, tests, risks, order.
 - **Status:** only in `docs/roadmap.md`, which holds the changes not done yet; done = the spec is in `docs/changes/archive/`. To know where things stand, run `.setout/status.sh` (or `.setout/status.sh <NNN>`).
-- **History:** archived change files, PRs and commits referencing them. It only grows: search it by number or word, never read it whole.
+- **History:** archived change files, `docs/decisions-archive.md`, PRs and commits referencing them. It only grows: search it by number or word, never read it whole.
