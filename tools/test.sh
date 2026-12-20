@@ -232,6 +232,24 @@ pr 100-early "spec-approved" app.txt "1000-late" || fail "100 clashed with 1000"
 pr sync-v9.9.2 "sync" app.txt || fail "sync PR was refused"
 pr 003-spec "" docs/changes.md || fail "docs-only PR was refused"
 
+step "approval workflow: the PR's labels as they are now"
+! grep -q '^ *concurrency:' .github/workflows/setout-approval.yml || fail "approval runs can cancel each other"
+sed '1,/^        run: |$/d; s/^          //' .github/workflows/setout-approval.yml > "$work/approval-run.sh"
+cat > "$work/bin/gh" <<'GH'
+#!/bin/bash
+case "$1 $2" in
+  "pr view") [ -z "${DOWN:-}" ] && echo "${LABELS:-}" ;;
+  "pr list") ;;
+  *) exit 1 ;;
+esac
+GH
+ar() { BASE=$base BRANCH=004-labeled PR=7 REPO=test/x PATH="$work/bin:$PATH" bash -e "$work/approval-run.sh" >/dev/null 2>&1; }
+git switch -q 004-labeled
+LABELS="ui spec-approved ops" ar || fail "approval didn't see the PR's current labels"
+! LABELS="ui ops" ar || fail "approval passed without spec-approved"
+! LABELS="spec-approved" DOWN=1 ar || fail "approval passed without reading the labels"
+git switch -q main
+
 step "project check"
 .setout/run-check.sh
 
