@@ -202,6 +202,7 @@ BRANCH=1000-thing mm >/dev/null || fail "change past 999 not merged"
 ! BRANCH=0100-thing mm >/dev/null || fail "merged a number with an extra zero"
 ! DRAFT=true mm >/dev/null || fail "merged a draft"
 ! BRANCH=000-roadmap mm >/dev/null || fail "merged the roadmap PR"
+! BRANCH=specs-topic mm >/dev/null || fail "merged a specs PR"
 ! BRANCH=sync-v9.9.2 mm >/dev/null || fail "merged a Setout update"
 
 step "approval check"
