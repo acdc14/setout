@@ -154,10 +154,15 @@ run() { if command -v jq >/dev/null; then jq -r "$filter"; else docker run --rm 
 case "$1 $2" in
   "pr view")
     labels=$(printf '{"name":"%s"},' ${LABELS:-spec-approved})
-    run <<< "{\"state\":\"OPEN\",\"isDraft\":${DRAFT:-false},\"headRefName\":\"${BRANCH:-005-thing}\",\"headRefOid\":\"abc123\",
+    run <<< "{\"state\":\"OPEN\",\"isDraft\":${DRAFT:-false},\"headRefName\":\"${BRANCH:-005-thing}\",\"headRefOid\":\"abc123\",\"baseRefName\":\"main\",
       \"mergeStateStatus\":\"${STATE:-CLEAN}\",\"labels\":[${labels%,}],\"statusCheckRollup\":[${CHECKS-$OK}]}" ;;
   "api "*/commits/abc123/check-runs*) run <<< "{\"check_runs\":[${E2E:-}]}" ;;
   "api "*/variables/SETOUT_E2E) [ -n "${MODE:-}" ] || { echo '{"message":"Not Found"}'; exit 1; }; run <<< "{\"value\":\"$MODE\"}" ;;
+  "api "*/contents/*ref=main) [ -n "${MERGED:-}" ] ;;
+  "api -H") case $4 in
+    */contents/docs/changes/archive/005-thing.md?ref=abc123) [ -n "${SPEC:-}" ] && printf '%s\n\nGoal: x\n' "$SPEC" ;;
+    *) exit 1 ;;
+  esac ;;
   "pr merge") echo "gh $*" ;;
   *) exit 1 ;;
 esac
@@ -198,6 +203,17 @@ LABELS="spec-approved e2e" E2E="$(er 1 skipped)" MODE=local mm >/dev/null || fai
 # Started by hand: passed on the commit, while the PR still lists the cancelled one.
 LABELS="spec-approved e2e" E2E="$(er 1 cancelled),$(er 2 skipped),$(er 3 success)" STATE=UNSTABLE \
   CHECKS="$OK,$(ck e2e e2e CANCELLED 01),$(ck e2e e2e SKIPPED 02)" mm >/dev/null || fail "E2E started by hand not accepted"
+touch tools/e2e.sh
+release="# 005 Second version · release · S"
+! SPEC="$release" mm >/dev/null || fail "merged a release without its E2E"
+! SPEC="$release" E2E="$(er 1 skipped)" mm >/dev/null || fail "merged a release with the E2E skipped"
+SPEC="$release" E2E="$(er 1 success)" mm >/dev/null || fail "release with its E2E passed not merged"
+SPEC="$release" MODE=local mm >/dev/null || fail "local E2E blocked a release"
+SPEC="$release" MERGED=1 mm >/dev/null || fail "asked the E2E for the results of a merged release"
+SPEC="# 005 Release notes page · docs · S" mm >/dev/null || fail "asked the E2E for a change that isn't a release"
+! mm >/dev/null || fail "merged a change whose spec can't be read"
+rm tools/e2e.sh
+SPEC="$release" mm >/dev/null || fail "asked the E2E in a project without it"
 BRANCH=1000-thing mm >/dev/null || fail "change past 999 not merged"
 ! BRANCH=0100-thing mm >/dev/null || fail "merged a number with an extra zero"
 ! DRAFT=true mm >/dev/null || fail "merged a draft"
