@@ -17,6 +17,7 @@ templates/project/.setout/merge.sh            .setout/merge.sh
 templates/project/.setout/ci-checked.sh       .setout/ci-checked.sh
 templates/project/.setout/project-hook.sh      .setout/project-hook.sh
 templates/project/.setout/run-check.sh         .setout/run-check.sh
+templates/project/.setout/status.sh            .setout/status.sh
 templates/project/.claude/agents/              .claude/agents/
 templates/project/.github/workflows/setout-approval.yml .github/workflows/setout-approval.yml
 templates/project/.github/workflows/setout-e2e.yml .github/workflows/setout-e2e.yml

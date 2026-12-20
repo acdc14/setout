@@ -209,7 +209,7 @@ step "approval check"
 git switch -q main
 mkdir -p docs
 printf '| # | Change | Depends on | Size | Status |\n|---|---|---|---|---|\n| 001 | Setup | - | S | approved |\n| 002 | Next | 001 | S | needs-approval |\n| 1000 | Late | 001 | S | approved |\n| 1001 | Later | 1000 | S | needs-approval |\n' > docs/roadmap.md
-mkdir -p docs/changes/archive && touch docs/changes/archive/001-setup.md docs/changes/002-next.md docs/changes/1000-late.md
+mkdir -p docs/changes/archive && touch docs/changes/001-setup.md docs/changes/002-next.md docs/changes/1000-late.md docs/changes/1001-later.md docs/changes/archive/008-old.md
 g add docs && g commit -qm "docs: roadmap"
 base=$(git rev-parse HEAD)
 pr() { # <branch> <labels> <file to change> [<other open branches>]: run approval.sh on a fresh branch from main
@@ -219,8 +219,9 @@ pr() { # <branch> <labels> <file to change> [<other open branches>]: run approva
 }
 pr 001-setup "" app.txt || fail "change approved in the roadmap was refused"
 ! pr 002-next "" app.txt || fail "change pending approval passed"
+pr 008-old "" app.txt || fail "done change was refused"
 pr 004-labeled "spec-approved" app.txt || fail "labeled change was refused"
-! pr 001-other "spec-approved" app.txt || fail "number of an archived change was reused"
+! pr 008-other "spec-approved" app.txt || fail "number of an archived change was reused"
 ! pr 002-other "" docs/other.md || fail "number of a change file on main was reused"
 ! pr 005-mine "spec-approved" app.txt "005-theirs" || fail "number of another open PR was reused"
 pr 006-mine "spec-approved" app.txt "006-mine 007-other" || fail "own branch counted as a clash"
@@ -232,6 +233,46 @@ pr 100-early "spec-approved" app.txt "1000-late" || fail "100 clashed with 1000"
 ! pr feature-x "" app.txt || fail "branch without a change number passed"
 pr sync-v9.9.2 "sync" app.txt || fail "sync PR was refused"
 pr 003-spec "" docs/changes.md || fail "docs-only PR was refused"
+
+step "status: the roadmap has only what isn't done"
+mkdir -p "$work/status/.setout" "$work/status/docs/changes/archive"
+cp .setout/status.sh "$work/status/.setout/"
+(
+  cd "$work/status"
+  st() { .setout/status.sh "$@" 2>&1; }
+  row() { printf '| %s | %s | %s | S | %s |\n' "$@"; }
+  table() { printf '# Roadmap\n\n| # | Change | Depends on | Size | Status |\n|---|---|---|---|---|\n'; }
+  st check >/dev/null || fail "check failed in a project with no roadmap yet"
+  touch docs/changes/archive/{001-setup,002-login,1000-late}.md docs/changes/{003-next,004-after,006-draft,007-now}.md
+  { table; row 001 Setup – "done"; row 002 Login 001 "done"; row 1000 Late 001 "done"; row 005 Lost 001 "done"
+    row 003 Next "001–002, 1000" approved; row 004 After "001–003" approved; row 006 Draft - draft; row 007 Now 001 building
+    printf '\n## v0.1.0 (beta)\n001–002, 1000\n\n## v1.0 notes\nKeep 001 in mind.\n\n## Ideas\n- one: idea (from 001)\n\n<!--\nrule\n-->\n'
+  } > docs/roadmap.md
+  ! st check >/dev/null || fail "check passed with rows of done changes"
+  ! st migrate >/dev/null || fail "migrate didn't report a done change with no archived spec"
+  ! grep -qE '^\| (001|002|1000) ' docs/roadmap.md || fail "migrate kept the row of an archived change"
+  [ "$(grep -cE '^\| (003|004|005|006|007) ' docs/roadmap.md)" = 5 ] || fail "migrate deleted a row it shouldn't"
+  ! grep -q '^## v0.1.0' docs/roadmap.md || fail "migrate kept a version's list"
+  [ "$(grep -cE '^(Keep 001 in mind|- one: idea|rule)' docs/roadmap.md)" = 3 ] || fail "migrate deleted text"
+  ! st check >/dev/null || fail "check passed with a done change not archived"
+  touch docs/changes/archive/005-lost.md
+  st migrate >/dev/null || fail "migrate failed with every spec archived"
+  st check >/dev/null || fail "check failed after migrating"
+  cp docs/roadmap.md good; st migrate >/dev/null; cmp good docs/roadmap.md || fail "a second migrate changed something"
+  out=$(st)
+  grep -A1 '^Ready to build' <<< "$out" | grep -qx '  003 Next' || fail "change with its dependencies done not ready"
+  grep -qx '  004 After · approved, after 003' <<< "$out" || fail "pending dependency not shown"
+  [ "$(grep -cxE '  (007 Now · building|006 Draft · draft)' <<< "$out")" = 2 ] || fail "summary misses a change"
+  [ "$(st 1; st 1000; st 003)" = "$(printf '%s\n' "001 done · docs/changes/archive/001-setup.md" "1000 done · docs/changes/archive/1000-late.md" \
+    "003 approved · Next · docs/changes/003-next.md")" ] || fail "wrong status for one change"
+  ! st 999 >/dev/null || fail "unknown change has a status"
+  broken() { ! st check >/dev/null || fail "check passed with $1"; cp good docs/roadmap.md; }
+  sed -i '/^| 003 /d' docs/roadmap.md; broken "a spec with no row"
+  sed -i 's/^| 003 .*/&\n| 009 | Ghost | - | S | draft |/' docs/roadmap.md; broken "a row with no spec"
+  sed -i 's/^| 003 .*/&\n&/' docs/roadmap.md; broken "a row twice"
+  sed -i 's/| building |/| buidling |/' docs/roadmap.md; broken "an unknown status"
+  touch docs/changes/003-twin.md; broken "two specs with one number"
+)
 
 step "approval workflow: the PR's labels as they are now"
 ! grep -q '^ *concurrency:' .github/workflows/setout-approval.yml || fail "approval runs can cancel each other"

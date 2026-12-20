@@ -73,5 +73,5 @@ A change is done when the project's check command passes, its Result is filled i
 - **Rules** (these files): how software is developed.
 - **Spec** (`docs/changes/NNN-name.md`, applied to `docs/specs/` when done): what changes and its acceptance criteria.
 - **Plan** (the change file's Plan): files, components, tests, risks, order.
-- **Status:** only in `docs/roadmap.md`.
-- **History:** archived change files, PRs and commits referencing them.
+- **Status:** only in `docs/roadmap.md`, which holds the changes not done yet; done = the spec is in `docs/changes/archive/`. To know where things stand, run `.setout/status.sh` (or `.setout/status.sh <NNN>`).
+- **History:** archived change files, PRs and commits referencing them. It only grows: search it by number or word, never read it whole.
