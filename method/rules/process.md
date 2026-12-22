@@ -5,7 +5,11 @@
 Spec ✋ → Build → Verify → Review → Close → ✋ merge.
 
 1. **Spec:** the `setout-spec` agent writes `docs/changes/NNN-name.md` (format in `../formats/change.md`); the main session commits it on the change's branch and opens its draft PR with the lens labels. The user approves with the `spec-approved` label. Several specs can go together in a specs PR (Approvals).
-2. **Build:** the main session builds on the change's branch until the tests and the check pass.
+2. **Build:** two short steps before any code, in the main session:
+   - **Is the spec still right?** Check it against the living specs it touches, `decisions.md` and what merged since it was approved. If something approved has to change, it goes to the owner (Owner hand-off).
+   - **Plan:** fill the change file's Plan. It needs no approval, but an important decision it brings up is asked (`core.md`, Ambiguity).
+
+   Then it builds on the change's branch until the tests and the check pass.
 3. **Verify:** run the real product (Playwright, curl, emulator) per each triggered lens's Verify section; when the E2E doesn't run in CI on every PR, a change that touches a critical flow runs `tools/e2e.sh` here; text evidence goes in Result, media in `.evidence/NNN/` (gitignored). Before handing captures to a reviewer, check they are newer than the last code commit.
 4. **Review:** UI changes with new screens first get the design skill's reviewer, if it has one (`ui-ux.md`). Then one `setout-reviewer` per triggered lens, in parallel, and testing always, after the others (it breaks code on purpose): its prompt names the 1–2 logic ACs to break, or says there are none. Once it returns, the main session checks `git status` is clean, restores any file it left changed, and checks it broke only the named ACs; any extra break goes in Result as out of scope. Each reviewer returns one line and the main session writes them into Result. FAIL → fix → review again, up to the fix cap.
 5. **Close:** before marking the PR ready, the `setout-tracker` closes the change in the same PR: applies the delta to `docs/specs/`, archives the change file and deletes its row from the roadmap (that makes it done, true once merged). Nothing is left for after the merge, except publishing a release (`release.md`). Then the PR body is rewritten from the change file (what changed, Verify and review lines from Result), with nothing left as pending that Result shows as done; the same before any hand-off that asks the owner to look at the PR. In the PR (body and comments), manual evidence is only mentioned as ready to review, with no local paths; the session gives the owner the full path. Mark the PR ready only once CI is green on its last commit: CI starts from empty dependency volumes and catches what local caches hide.
@@ -73,7 +77,7 @@ Only changes that depend on it are blocked. Every escape proposes one line for t
 
 | Agent | Model | Does | Never |
 |---|---|---|---|
-| main session | user's choice | orchestrates, builds, runs Verify, writes review lines into Result; with auto-merge, merges through `.setout/merge.sh` | merges any other way, approves its own work, adds `visual-ok` |
+| main session | user's choice | orchestrates, plans, builds, runs Verify, writes review lines into Result; with auto-merge, merges through `.setout/merge.sh` | merges any other way, approves its own work, adds `visual-ok` |
 | `setout-spec` | Opus | writes specs with the lenses, classifies defects | writes code, invents answers to `[!]` |
 | `setout-reviewer` | Sonnet (Opus for security) | one instance per triggered lens: PASS / CONCERNS / FAIL | fixes code, reviews what it wrote |
 | `setout-tracker` | Haiku | roadmap, applies deltas, archives | judgment calls |

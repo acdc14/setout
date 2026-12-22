@@ -22,7 +22,7 @@ security ✓|✗ <note> · ui ✓|✗ · data ✓|✗ · performance ✓|✗ · 
 ## Assumptions
 - <lens question> → <default taken>
 
-## Plan
+## Plan (the main session, at the start of Build)
 1. <file or component: what changes>
 - Tests: <which ACs, where>
 - Risks: <…>
