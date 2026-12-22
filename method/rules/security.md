@@ -14,8 +14,7 @@
 
 ## Code
 
-- Validate external input.
-- Validate at trust boundaries with a schema (allowlists, not blocklists).
+- Validate external input at trust boundaries with a schema (allowlists, not blocklists).
 - Queries are parameterized only; never build SQL or shell commands from strings.
 - Encode output for its context; never render user data as HTML (`v-html`, `innerHTML`).
 - Uploads: size and type limits, checked on the server.

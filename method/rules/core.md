@@ -18,8 +18,6 @@ Read before the matching work (not loaded by default):
 - Any UI work (screens, UX, languages, themes, brand): `ui-ux.md`
 - Releasing a version, store, first release: `release.md`, then the project's `docs/release.md`
 
-Skills, loaded when used: `setout-queue` (run the queue), `setout-update` (update or roll back Setout).
-
 Owner defaults (GitHub owner, app id prefix, host environment, default languages and privacy laws) come from the owner profile, `.setout/profile.md`: local, never committed, used by Init. The values a project uses are recorded in its docs (`product.md`, `decisions.md`). Brand and logos are asked at Init, never assumed.
 
 A rule can be waived for a project only by the user: recorded in `docs/decisions.md` `## Exceptions` (rule, reason, date). That file holds only what applies today: a replaced decision or exception moves to `docs/decisions-archive.md` (`../formats/decisions.md`).
