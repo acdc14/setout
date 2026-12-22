@@ -4,15 +4,15 @@
 
 Spec ✋ → Build → Verify → Review → Close → ✋ merge.
 
-1. **Spec:** the `setout-spec` agent writes `docs/changes/NNN-name.md` (format in `../formats/change.md`); the main session commits it on the change's branch and opens its draft PR with the lens labels. The user approves with the `spec-approved` label. Several specs can go together in a specs PR (Approvals).
+1. **Spec:** the `setout-spec` agent writes `docs/changes/NNN-name.md` (format in `../formats/change.md`); the main session commits it on the change's branch and opens its draft PR with its labels (Labels). The user approves with the `spec-approved` label. Several specs can go together in a specs PR (Approvals).
 2. **Build:** two short steps before any code, in the main session:
-   - **Is the spec still right?** Check it against the living specs it touches, `decisions.md` and what merged since it was approved. If something approved has to change, it goes to the owner (Owner hand-off).
+   - **Is the spec still right?** Check it against the living specs it touches, `decisions.md` and what merged since it was approved. Write the outcome in Result (`- Spec recheck:`). If something approved has to change, it goes to the owner (Owner hand-off).
    - **Plan:** fill the change file's Plan. It needs no approval, but an important decision it brings up is asked (`core.md`, Ambiguity).
 
    Then it builds on the change's branch until the tests and the check pass.
 3. **Verify:** run the real product (Playwright, curl, emulator) per each triggered lens's Verify section; when the E2E doesn't run in CI on every PR, a change that touches a critical flow runs `tools/e2e.sh` here; text evidence goes in Result, media in `.evidence/NNN/` (gitignored). Before handing captures to a reviewer, check they are newer than the last code commit.
-4. **Review:** UI changes with new screens first get the design skill's reviewer, if it has one (`ui-ux.md`). Then one `setout-reviewer` per triggered lens, in parallel, and testing always, after the others (it breaks code on purpose): its prompt names the 1–2 logic ACs to break, or says there are none. Once it returns, the main session checks `git status` is clean, restores any file it left changed, and checks it broke only the named ACs; any extra break goes in Result as out of scope. Each reviewer returns one line and the main session writes them into Result. FAIL → fix → review again, up to the fix cap.
-5. **Close:** before marking the PR ready, the `setout-tracker` closes the change in the same PR: applies the delta to `docs/specs/`, archives the change file and deletes its row from the roadmap (that makes it done, true once merged). Nothing is left for after the merge, except publishing a release (`release.md`). Then the PR body is rewritten from the change file (what changed, Verify and review lines from Result), with nothing left as pending that Result shows as done; the same before any hand-off that asks the owner to look at the PR. In the PR (body and comments), manual evidence is only mentioned as ready to review, with no local paths; the session gives the owner the full path. Then mark the PR ready, which starts CI (it doesn't run on drafts), and wait for it: it starts from empty dependency volumes and catches what local caches hide. Tell the owner the PR is ready only once CI is green on its last commit (only exception: `workflow.md`, CI that can't start); red → fix and push.
+4. **Review:** UI changes with new screens first get the design skill's reviewer, if it has one (`ui-ux.md`). With the security lens, the main session runs `/security-review` on the diff and writes its line in Result, which that lens's reviewer checks. Then one `setout-reviewer` per triggered lens, in parallel, and testing always, after the others (it breaks code on purpose): its prompt names the 1–2 logic ACs to break, or says there are none. Once it returns, the main session checks `git status` is clean, restores any file it left changed, and checks it broke only the named ACs; any extra break goes in Result as out of scope. Each reviewer returns one line and the main session writes them into Result. FAIL → fix → review again, up to the fix cap.
+5. **Close:** before marking the PR ready, the `setout-tracker` closes the change in the same PR: applies the delta to `docs/specs/`, archives the change file and deletes its row from the roadmap (that makes it done, true once merged). Nothing is left for after the merge, except publishing a release (`release.md`). Then the PR body is rewritten from the change file (what changed, Verify and review lines from Result), with nothing left as pending that Result shows as done; the same before any hand-off that asks the owner to look at the PR. In the PR (body and comments), manual evidence is only mentioned as ready to review, with no local paths; the session gives the owner the full path. Check that a change with visible changes has `visual-review`. Then mark the PR ready, which starts CI (it doesn't run on drafts), and wait for it: it starts from empty dependency volumes and catches what local caches hide. Tell the owner the PR is ready only once CI is green on its last commit (only exception: CI that can't start, the `setout-local-ci` skill); red → fix and push.
 6. **Merge:** the user merges, unless the project chose auto-merge at Init (its `CLAUDE.md`, Merge): then the main session runs `.setout/merge.sh <PR> <method>` once CI is green, without asking again, which merges only when nothing waits on the owner (no `needs-owner`, `visual-ok` when it has `visual-review`, every check passed, and with the label `e2e`, or in a release change, the E2E too, not skipped). The roadmap PR, specs PRs and Setout updates are always the user's merge. `.evidence/NNN/` is deleted only after the user confirms the visual review (with auto-merge, the `visual-ok` label).
 
 Fix cap: every fix loop (failing tests or check in Build, a failed Verify, a reviewer FAIL, red CI) stops after 3 fix attempts that leave the same failure. Then the main session hands the change to the owner (Owner hand-off), with what fails and what was tried, and stops work on it.
@@ -27,7 +27,7 @@ GitHub doesn't let a PR's author approve it, so approvals are signals:
 - The label goes on before any code is pushed: when the PR is opened, if the spec is already approved by then. Otherwise the `approval` check fails once the PR is ready, until it's added.
 - At session start, Claude checks the open PRs with `spec-approved` whose changes aren't `approved` in `roadmap.md` yet (labeled on GitHub without telling the session) and brings their statuses up to date in those PRs.
 - Final = the user's merge. Claude never merges, except through `.setout/merge.sh` in a project with auto-merge (Merge): there the final approvals are `spec-approved` and, for UI changes, `visual-ok`.
-- CI enforces it, when the PR opens and from the moment it's ready (not on a draft, which can't be merged): the `approval` workflow fails a PR that changes anything outside `docs/` unless it has `spec-approved` or its change (branch `<NNN>-…`) is already `approved` or later on the base branch (`docs/roadmap.md`, or archived), as the roadmap PR leaves every v1 change. Setout update PRs (label `sync`) are exempt. Whatever the labels, it also fails a change whose number another change already uses (a change file on the base branch with another name, or another open PR's branch): renumber the newer one.
+- CI enforces it, when the PR opens and from the moment it's ready (not on a draft, which can't be merged): the `approval` workflow fails a PR that changes anything outside `docs/` unless it has `spec-approved` or its change (branch `<NNN>-…`) is already `approved` or later on the base branch (`docs/roadmap.md`, or archived), as the roadmap PR leaves every v1 change. Setout update PRs (label `sync`) are exempt. Whatever the labels, it also fails a change whose number another change already uses: renumber the newer one.
 - A spec edited after approval loses the label and needs it again. Only Goal, Out of scope, requirements and the meaning of an AC count as edits; status, Plan, Result and an AC's `test:` target don't.
 - Except an edit that only applies a decision the owner made after approval (an answer to a hand-off, a review remark): it keeps the label when Result cites it, `- Owner decision: <what> · <where: PR comment link, or session and date>`. An edit Claude initiates, or one that widens Goal or narrows Out of scope beyond what the owner decided, still needs the label again.
 - The roadmap status `approved` is set in the PR that carries the label: the change's own PR, or, for all its changes at once and before its merge, Init's roadmap PR or a specs PR. If that PR loses the label, its changes go back to `needs-approval`.
@@ -42,14 +42,14 @@ Labels help the user filter PRs and see what needs them. Status stays in `roadma
 | Label | Set by | Meaning |
 |---|---|---|
 | `spec-approved` | the user (or Claude once the user approves the spec in a session) | the spec is approved (Approvals) |
-| `visual-review` | main session | the change alters what the user sees (new screens or visible changes, not internal UI fixes): they check the captures before merging |
+| `visual-review` | main session | the change alters what the user sees (new screens or visible changes, not internal UI fixes): they check the captures before merging. Set when the PR opens if the spec has visible changes; Verify adds it if they came up later |
 | `visual-ok` | the user only | the captures are checked; with auto-merge, it lets a `visual-review` PR merge |
 | `needs-owner` | main session | the PR waits on a user answer or decision (Owner hand-off); the user removes it once answered |
 | `security`, `ui`, `data`, `performance`, `ops` | main session | lenses triggered by the change (its Lenses line); set when the PR opens |
 | `sync` | main session | Setout update PR (`.setout/sync.sh apply`) |
 | `e2e` | main session or the user | run the E2E in CI on this PR (projects with `SETOUT_E2E` on-demand, the default; always on the release PR) |
 
-Every PR opens as a draft, with the labels it needs in the same `gh pr create --draft --label …`, never added again after: on a ready PR each label is one more CI run. Later ones are added and removed with `gh api` (Workflow). The unattended queue skips a change whose PR has `needs-owner` and leaves it in its summary.
+Every PR opens as a draft, with the labels it needs in the same `gh pr create --draft --label …`. One that turns out to be needed later is added with `gh api` (Workflow), while the PR is still a draft when possible: on a ready PR each label is one more CI run. The unattended queue skips a change whose PR has `needs-owner` and leaves it in its summary.
 
 ## Owner hand-off
 
@@ -77,12 +77,8 @@ Only changes that depend on it are blocked. Every escape proposes one line for t
 
 ## Agents
 
-| Agent | Model | Does | Never |
-|---|---|---|---|
-| main session | user's choice | orchestrates, plans, builds, runs Verify, writes review lines into Result; with auto-merge, merges through `.setout/merge.sh` | merges any other way, approves its own work, adds `visual-ok` |
-| `setout-spec` | Opus | writes specs with the lenses, classifies defects | writes code, invents answers to `[!]` |
-| `setout-reviewer` | Sonnet (Opus for security) | one instance per triggered lens: PASS / CONCERNS / FAIL | fixes code, reviews what it wrote |
-| `setout-tracker` | Haiku | roadmap, applies deltas, archives | judgment calls |
+- Main session: orchestrates, plans, builds, runs Verify and writes the review lines into Result. It never approves its own work or adds `visual-ok`, and merges only through `.setout/merge.sh`, with auto-merge.
+- `setout-spec`, `setout-reviewer` and `setout-tracker`: each one's description says when to use it. A reviewer never fixes code or reviews what it wrote.
 
 Subagents report back when they finish: wait for the notification, never poll. Reviewers run locally and read captures from the paths the prompt gives them.
 
@@ -97,7 +93,6 @@ Subagents report back when they finish: wait for the notification, never poll. R
 
 - Managed files (`.setout/` except `profile.md`, the agents, the skills, the CI workflows) are listed with their hashes in `.setout/setout.lock` and replaced on update. Seed files (`CLAUDE.md`, `.claude/settings.json`, `.setout/profile.md`, `docs/`, Dockerfile, compose, `tools/check.sh`) belong to the project: updates never touch them and only print the upstream changes as suggestions.
 - At session start, once 001 is done, if no spec in `docs/changes/`, archive included, is titled `Maintenance review YYYY-MM` (or the older `Dependency review YYYY-MM`) for the current month (`grep -rlE "^# [0-9]+ (Maintenance|Dependency) review YYYY-MM" docs/changes`), `setout-spec` adds it with the next NNN (`code.md`, Dependencies). Not in the month the roadmap PR merged: a new project's dependencies are current.
-- At session start, the project's `SessionStart` hook runs `.setout/sync.sh check`. It stays silent unless the release notice is on (Init, G), 14+ days have passed and a newer release exists. The date of the last check is kept per clone, untracked.
 - Updating or rolling back: the `setout-update` skill.
 
 ## Upstream

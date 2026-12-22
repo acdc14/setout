@@ -25,18 +25,7 @@
 - E2E: `tools/e2e.sh` (project-owned) runs the critical flows from the host with `docker compose` (app + Playwright service). CI runs it in the `e2e` workflow as the project chose at Init (repo variable `SETOUT_E2E`): `on-demand` (the default: label `e2e` on a PR, or Run workflow), `every-pr` (also on a push to `main`, skipped like the check when already checked on the PR), or `local`; locally, `.setout/run-check.sh --e2e`. The hook skips it to stay fast.
 - The hook checks the working tree, not the staged snapshot. For partial commits, `git stash -k -u` first.
 - Never bypass hooks (`--no-verify`). Fix the cause.
-
-## CI that can't start
-
-When GitHub Actions has no minutes left or a payment failed, its jobs fail without running. Only then, a local run stands in for CI:
-
-1. Confirm it for every failed job of the PR's last commit: no steps, and an annotation saying the job was not started because of payments or the spending limit (`gh api repos/{owner}/{repo}/actions/runs/<run>/jobs`, `gh api repos/{owner}/{repo}/check-runs/<job>/annotations`). One job that did run and failed is a real failure: no exception.
-2. Tell the owner, who can fix it in GitHub's billing settings.
-3. With `main` merged into the branch and pushed, clone the repo into a new temporary folder, on the PR's last commit. There, with `COMPOSE_PROJECT_NAME=local-ci-<NNN>` set (its own volumes, empty like CI's), run `.setout/run-check.sh`, with `--e2e` when CI would have run the E2E, and `.setout/approval.sh` with the PR's base, labels and branch, and the other open PRs' branches. Then `docker compose down -v --rmi local` with the same variable, and delete the folder.
-4. If it all passes, record it in Result, `- Local CI: <commit> · <what ran> → pass · Actions didn't start (<reason>)`, and tell the owner. That docs-only commit doesn't need another run; any other does.
-5. The owner merges, also with auto-merge: `.setout/merge.sh` still requires CI's own checks.
-
-A check on `main` that didn't start for this reason isn't a broken check.
+- CI that can't start (no GitHub Actions minutes left, a failed payment): the `setout-local-ci` skill, a local run in its place. Never when a job did run and failed: that's a real failure.
 
 ## Waiting
 
