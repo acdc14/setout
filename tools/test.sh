@@ -308,8 +308,17 @@ LABELS="ui spec-approved ops" ar || fail "approval didn't see the PR's current l
 ! LABELS="spec-approved" DOWN=1 ar || fail "approval passed without reading the labels"
 git switch -q main
 
-step "project check"
+step "project check, and the Compose network it leaves"
+project=$(docker compose config | sed -n 's/^name: //p')
+networks() { docker network ls -q --filter "label=com.docker.compose.project=$project"; }
 .setout/run-check.sh
+[ -z "$(networks)" ] || fail "the check left its Compose network"
+docker compose run -d --name "$project-busy-$$" app sleep 300 >/dev/null 2>&1
+.setout/run-check.sh >/dev/null 2>&1 || busy_failed=1
+kept=$(networks)
+docker rm -f "$project-busy-$$" >/dev/null
+[ -z "${busy_failed:-}" ] || fail "the check failed next to a running container"
+[ -n "$kept" ] || fail "the check removed the network of a running container"
 
 step "docs-only PR skips tools/check.sh, a code PR doesn't"
 git switch -q 003-spec

@@ -5,6 +5,7 @@
 - Every project defines its toolchain in a container: `Dockerfile` and `compose.yaml`, with pinned versions (exact image tags; downloaded binaries verified with a checksum). It's the source of truth for versions. A project whose own `compose.yaml` isn't made for the check (no `app` service with the tools) adds `Dockerfile.check` and `compose.check.yaml` with a service `check`, on the same versions; `run-check.sh` uses it when present.
 - Run every command in the container: `docker compose run --rm app <command>` (install, test, lint, build, scripts). The check and CI run there.
 - The container runs as the host user's UID (e.g. an entrypoint with `setpriv`), so files it writes stay editable and CI runners work. One-off containers too (captures, scanners): `--user "$(id -u):$(id -g)"` or the same entrypoint. Dependencies (`node_modules`, caches) live in named volumes, not in the bind mount.
+- Before removing a worktree, run `docker compose down` in it, unless `compose.yaml` sets a fixed `name` (then it's shared with the main folder): each folder has its own Compose network, and Docker runs out of them at about 30.
 - Without Docker (e.g. a cloud sandbox): install the same pinned versions from the `Dockerfile` in that disposable environment. Never on a machine the owner keeps, unless the owner profile allows it.
 
 ## Git
