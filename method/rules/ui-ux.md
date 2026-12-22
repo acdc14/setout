@@ -3,7 +3,7 @@
 ## Design process
 
 - A new screen or flow gets a low-fi mockup (ASCII or a quick HTML page) and its states in the spec, agreed before code. Small UI changes skip it.
-- Before its PR is ready, a UI change lists screenshots to check as manual checks: smallest width, light and dark, each supported language, and 200% text with strict accessibility.
+- Captures of a UI change, and who checks them: the ui lens, Verify.
 
 ## Design direction
 

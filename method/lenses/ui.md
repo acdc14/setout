@@ -55,7 +55,7 @@ The change creates or modifies something the user sees or operates: screens, com
 - New screens: the design skill's reviewer, if it has one, passes; its findings resolved or listed.
 
 ## Verify
-- Captures: smallest width, light/dark, each supported language, 200 % text with strict; mandatory, since layout bugs show up only in captures. They use the project's fonts (served by the app or installed in the capture image): the Playwright image lacks most weights.
+- Captures: smallest width, each theme, each supported language, 200 % text with strict; mandatory, since layout bugs show up only in captures. They use the project's fonts (served by the app or installed in the capture image): the Playwright image lacks most weights.
 - Short video of each new transition.
 - Keyboard walkthrough (web).
 - Automated accessibility checks (axe on web; Android accessibility checks). Screen-reader pass before each release, not per change.
