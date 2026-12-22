@@ -29,7 +29,7 @@
 
 - Motion explains change: navigation, show/hide, list add/remove/reorder, state and progress. No purely decorative motion.
 - Durations and easing are theme tokens (M3 motion tokens on apps); no hardcoded values.
-- Short (about 100–300 ms) and never blocks input.
+- Short (about 100–400 ms, the long end only for full-screen transitions) and never blocks input.
 - Respect the reduced-motion setting: use a fade or no animation.
 
 ## Layout

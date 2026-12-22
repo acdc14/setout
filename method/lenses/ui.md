@@ -12,7 +12,7 @@ The change creates or modifies something the user sees or operates: screens, com
 - Themes. [light + dark; initial = system (a light or dark start is a project decision); user choice persists]
 - Text scaling. [yes]
 - Design system in `docs/design-system.md`: direction, tokens (color, type, spacing, radius, elevation, motion), components with states, patterns. Built in the first UI change, before any feature screen.
-- Motion tokens. [short 150 ms · medium 250 ms · long 400 ms; standard, enter and exit easings; exits faster than entries]
+- Motion tokens. [short 150 ms · medium 250 ms · long 400 ms (full-screen transitions); standard, enter and exit easings; exits faster than entries]
 - Brand: logo or wordmark to show, if any. [none; generic placeholder launcher icon]
 
 ## Surface modes
