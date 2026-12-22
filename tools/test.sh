@@ -175,7 +175,7 @@ er() { # <id> <conclusion, or empty while it runs>: an E2E run on the commit
   printf '{"id":%s,"app":{"slug":"github-actions"},"status":"%s","conclusion":%s}' \
     "$1" "$([ -n "$2" ] && echo completed || echo in_progress)" "$([ -n "$2" ] && echo "\"$2\"" || echo null)"
 }
-OK=$(ck check check SUCCESS 01)
+OK="$(ck check check SUCCESS 01),$(ck approval approval SUCCESS 01)"
 export OK
 mm() { PATH="$work/bin:$PATH" .setout/merge.sh 7 squash 2>/dev/null; }
 out=$(mm || true)
@@ -186,10 +186,13 @@ LABELS="visual-review visual-ok" mm >/dev/null || fail "visual-ok PR not merged"
 ! CHECKS="" mm >/dev/null || fail "merged without checks"
 ! CHECKS="$(ck check check FAILURE 01)" mm >/dev/null || fail "merged with a failed check"
 ! CHECKS="$(ck check check "" 01)" mm >/dev/null || fail "merged with a check running"
-CHECKS="$(ck approval approval CANCELLED 01),$(ck approval approval SUCCESS 02)" STATE=UNSTABLE mm >/dev/null || fail "an old cancelled run blocked the merge"
-! CHECKS="$(ck check check SUCCESS 01),$(ck check check CANCELLED 02)" mm >/dev/null || fail "merged with the last run cancelled"
-! CHECKS="$(ck check check FAILURE 01),$(ck check check SKIPPED 02)" mm >/dev/null || fail "a skipped run hid a failure"
-! CHECKS="$(ck one test FAILURE 01),$(ck two test SUCCESS 02)" mm >/dev/null || fail "another workflow's check hid a failure"
+CHECKS="$(ck check check SUCCESS 01),$(ck approval approval CANCELLED 01),$(ck approval approval SUCCESS 02)" STATE=UNSTABLE mm >/dev/null || fail "an old cancelled run blocked the merge"
+! CHECKS="$OK,$(ck check check CANCELLED 02)" mm >/dev/null || fail "merged with the last run cancelled"
+! CHECKS="$(ck approval approval SUCCESS 01),$(ck check check FAILURE 01),$(ck check check SKIPPED 02)" mm >/dev/null || fail "a skipped run hid a failure"
+! CHECKS="$(ck check check SKIPPED 01),$(ck approval approval SUCCESS 01)" mm >/dev/null || fail "merged with the check only skipped"
+! CHECKS="$(ck check check SUCCESS 01),$(ck approval approval SKIPPED 01)" mm >/dev/null || fail "merged with the approval only skipped"
+CHECKS="$(ck check check SKIPPED 01),$OK" mm >/dev/null || fail "a run skipped on the draft blocked the merge"
+! CHECKS="$OK,$(ck one test FAILURE 01),$(ck two test SUCCESS 02)" mm >/dev/null || fail "another workflow's check hid a failure"
 CHECKS="$OK,{\"__typename\":\"StatusContext\",\"context\":\"ext\",\"state\":\"SUCCESS\",\"startedAt\":\"2026-01-01T00:01:00Z\"}" mm >/dev/null || fail "passed commit status blocked the merge"
 ! CHECKS="$OK,{\"__typename\":\"StatusContext\",\"context\":\"ext\",\"state\":\"PENDING\",\"startedAt\":\"2026-01-01T00:01:00Z\"}" mm >/dev/null || fail "merged with a commit status pending"
 for state in BLOCKED DIRTY BEHIND; do ! STATE=$state mm >/dev/null || fail "merged a PR that is $state"; done
