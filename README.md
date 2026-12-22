@@ -72,6 +72,7 @@ Delete every file listed in `.setout/setout.lock`, then `.setout/`; run `git con
 - **No GitHub?** Not yet: approvals are GitHub PR labels and merges, CI is GitHub Actions, and Init uses `gh`. Other hosts are on the Roadmap.
 - **Private repo without branch protection?** The `pre-push` hook rejects pushes to `main`; Init records the substitute in `docs/decisions.md`.
 - **What do the lenses block?** A reviewer's FAIL blocks the PR (a failed checklist item, or an acceptance criterion with no real test). CONCERNS are noted and never block. Only you can waive a FAIL.
+- **Out of GitHub Actions minutes?** When the jobs can't even start, Claude runs the same checks locally on a clean copy and you merge the PR yourself. Auto-merge waits for CI.
 - **No Docker (e.g. a cloud session)?** Claude installs the versions pinned in the `Dockerfile` in that disposable environment; never on a machine you keep.
 
 ## Roadmap
