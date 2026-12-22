@@ -63,7 +63,7 @@ When work finds a discrepancy with an earlier change, it gets classified (the ma
 
 | Type | Example | Approval |
 |---|---|---|
-| Bug | spec says min 12, code accepts 8 | automatic, unless it touches public API, persisted data, security or visible UI |
+| Bug | spec says min 12, code accepts 8 | a short change: Goal, the AC it restores and its regression test, no new requirements; its PR needs `spec-approved` like any other |
 | Spec gap | no password policy was ever defined | correction spec with a recommended answer, `needs-approval` |
 | Requirement change | the user wants something else | new spec, user decides |
 
