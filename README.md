@@ -45,7 +45,7 @@ To see where the changes stand: `.setout/status.sh` (or `.setout/status.sh <NNN>
 |---|---|
 | `.setout/` (method, hooks, `sync.sh`, `run-check.sh`, `status.sh`, `setout.lock`, `templates/`) | Setout: never edit, the check fails |
 | `.setout/profile.md` | you |
-| `.claude/agents/setout-*.md`, `.github/workflows/setout-*.yml` | Setout |
+| `.claude/agents/setout-*.md`, `.claude/skills/setout-*/`, `.github/workflows/setout-*.yml` | Setout |
 | `CLAUDE.md`, `.claude/settings.json`, `docs/`, `Dockerfile`, `compose.yaml`, `tools/` | the project |
 
 `.setout/setout.lock` lists every Setout file with its hash.

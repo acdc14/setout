@@ -19,6 +19,7 @@ templates/project/.setout/project-hook.sh      .setout/project-hook.sh
 templates/project/.setout/run-check.sh         .setout/run-check.sh
 templates/project/.setout/status.sh            .setout/status.sh
 templates/project/.claude/agents/              .claude/agents/
+templates/project/.claude/skills/              .claude/skills/
 templates/project/.github/workflows/setout-approval.yml .github/workflows/setout-approval.yml
 templates/project/.github/workflows/setout-e2e.yml .github/workflows/setout-e2e.yml
 templates/project/.github/workflows/setout-check.yml .github/workflows/setout-check.yml

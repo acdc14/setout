@@ -61,6 +61,8 @@ When a change can't go on without the owner (fix cap, a new design decision, a F
 
 The owner answers in the PR and removes the label, or answers in the session and the main session removes it. The next session or queue run reads the answer, marks the Result line answered, and continues from the change's state; a spec edit that only applies the answer keeps `spec-approved` (Approvals).
 
+Applying an existing rule, token or contract (e.g. a minimum target size) is done and reported; a new visual decision goes to the owner (Owner hand-off).
+
 ## Escaped defects
 
 When work finds a discrepancy with an earlier change, it gets classified (the main session may classify an obvious bug; anything else goes to `setout-spec`):
@@ -84,26 +86,19 @@ Only changes that depend on it are blocked. Every escape proposes one line for t
 
 Subagents report back when they finish: wait for the notification, never poll. Reviewers run locally and read captures from the paths the prompt gives them.
 
-## Unattended queue
+## Sessions
 
-- Started with "run the queue", interactive or headless (`claude -p "run the queue"`). Per-run cap: 3 changes, unless the project's `CLAUDE.md` sets another.
-- Takes the next `approved` change, in the order of the roadmap table, whose dependencies are done (`.setout/status.sh`, Ready to build). One change at a time.
-- A change that hits the fix cap is left with `needs-owner` and the queue takes the next one.
-- Stops on: no unblocked approved change, broken check on `main`, per-run cap. Leaves a summary: what's done, what waits on the user, next steps in order.
 - Nothing stays local: a change in progress is a pushed branch + draft PR with its progress in Result. The open PR is the lock, so local and cloud sessions can alternate.
 - `Verify: local` changes: a session without the needed hardware (e.g. cloud) builds and tests them, pushes, and leaves them in `verify` for a local session.
-- Design calls: applying an existing rule, token or contract (e.g. a minimum target size) is done and reported; a new visual decision goes to the owner (Owner hand-off).
 - Long jobs: check free resources before starting, and leave resumable state if they can be interrupted.
-- Interrupted run (usage limit, error): the next run first checks the state (branch, PR, check, Result) and continues from there; it never redoes finished steps.
-- Headless runs (`claude -p`) ignore the project's `permissions.allow` until the folder is trusted: open it once in an interactive session and accept the trust prompt.
+- Interrupted run (usage limit, error): the next session or queue run first checks the state (branch, PR, check, Result) and continues from there; it never redoes finished steps.
 
 ## Method updates
 
-- Managed files (`.setout/` except `profile.md`, the agents, the CI workflow) are listed with their hashes in `.setout/setout.lock` and replaced on update. Seed files (`CLAUDE.md`, `.claude/settings.json`, `.setout/profile.md`, `docs/`, Dockerfile, compose, `tools/check.sh`) belong to the project: updates never touch them and only print the upstream changes as suggestions.
+- Managed files (`.setout/` except `profile.md`, the agents, the skills, the CI workflows) are listed with their hashes in `.setout/setout.lock` and replaced on update. Seed files (`CLAUDE.md`, `.claude/settings.json`, `.setout/profile.md`, `docs/`, Dockerfile, compose, `tools/check.sh`) belong to the project: updates never touch them and only print the upstream changes as suggestions.
 - At session start, once 001 is done, if no spec in `docs/changes/`, archive included, is titled `Maintenance review YYYY-MM` (or the older `Dependency review YYYY-MM`) for the current month (`grep -rlE "^# [0-9]+ (Maintenance|Dependency) review YYYY-MM" docs/changes`), `setout-spec` adds it with the next NNN (`code.md`, Dependencies). Not in the month the roadmap PR merged: a new project's dependencies are current.
 - At session start, the project's `SessionStart` hook runs `.setout/sync.sh check`. It stays silent unless the release notice is on (Init, G), 14+ days have passed and a newer release exists. The date of the last check is kept per clone, untracked.
-- Updating: the user unpacks the new release anywhere; on branch `sync-vX.Y.Z`, `.setout/sync.sh apply <folder>` and a PR `chore: update Setout vX.Y.Z` with label `sync`, its CHANGELOG notes and the seed suggestions. A migration step that the new check needs (the notes say so) goes in the same PR. No spec or number: it needs only the user's merge. An older release rolls back the same way. The unattended queue may prepare it when the user has unpacked it.
-- In 0.x, a minor release may break things and ships migration notes, applied as a normal change unless they say otherwise.
+- Updating or rolling back: the `setout-update` skill.
 
 ## Upstream
 
