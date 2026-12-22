@@ -29,6 +29,7 @@ security ✓|✗ <note> · ui ✓|✗ · data ✓|✗ · performance ✓|✗ · 
 
 ## Result
 - Approved: in session, <date> (only when the spec was approved in a session, not by the user's own label; `process.md`, Approvals)
+- Spec recheck: <date> · still right | <what changed, and who decided it>
 - Check: <command> → pass
 - Local CI: <commit> · <what ran> → pass · Actions didn't start (<reason>) (only then; `workflow.md`, CI that can't start)
 - Security review: <n findings, resolved | justified> (`/security-review`, when the security lens is triggered)
