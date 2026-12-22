@@ -38,7 +38,7 @@ Labels help the user filter PRs and see what needs them. Status stays in `roadma
 | Label | Set by | Meaning |
 |---|---|---|
 | `spec-approved` | the user (or Claude once the user approves the spec in a session) | the spec is approved (Approvals) |
-| `visual-review` | main session | UI change: the user checks the captures before merging |
+| `visual-review` | main session | the change alters what the user sees (new screens or visible changes, not internal UI fixes): they check the captures before merging |
 | `visual-ok` | the user only | the captures are checked; with auto-merge, it lets a `visual-review` PR merge |
 | `needs-owner` | main session | the PR waits on a user answer or decision (Owner hand-off); the user removes it once answered |
 | `security`, `ui`, `data`, `performance`, `ops` | main session | lenses triggered by the change (its Lenses line); set when the PR opens |

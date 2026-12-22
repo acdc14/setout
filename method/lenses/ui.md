@@ -59,7 +59,7 @@ The change creates or modifies something the user sees or operates: screens, com
 - Short video of each new transition.
 - Keyboard walkthrough (web).
 - Automated accessibility checks (axe on web; Android accessibility checks). Screen-reader pass before each release, not per change.
-- Changes with new screens: the agent adds the `visual-review` label to the PR (the user checks the captures on PC before merging) and describes each capture in Result, since media stays local.
+- Changes that alter what the user sees (new screens or visible changes, not internal UI fixes): the main session adds the `visual-review` label to the PR (the user checks the captures on PC before merging) and describes each capture in Result, since media stays local.
 
 ## Escapes
 - 2026-12 · a long-press popup · its layout for the largest content was left to the build and changed at review · Spec question on dense or overflowing surfaces, AC pattern.
