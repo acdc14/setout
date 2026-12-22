@@ -2,6 +2,17 @@
 
 Semver, 0.x while in beta: patch = wording and fixes · minor = additions, and may break things (with migration notes) · 1.0 once the format is stable.
 
+## v0.7.1 (2026-12-22)
+
+Steps the rules let slip, found in the first real change built on v0.7.0 and in an audit of the instructions.
+
+- `visual-review` is set when the PR opens if the spec has visible changes, and checked again in Verify and before marking the PR ready. Two rules contradicted each other and it could be missed; with auto-merge, such a PR would merge without the owner's `visual-ok`.
+- `/security-review` runs in the Review step, before the reviewers: the security reviewer checks its line in Result.
+- The spec recheck at the start of Build leaves a line in Result, `- Spec recheck:`.
+- A spec approved in the session gets `spec-approved` without asking again; `core.md` said otherwise.
+- The local run for CI that can't start is now the skill `setout-local-ci`, loaded when used. Repeated rules trimmed.
+- Migration: nothing to do. In PRs already open with visible changes, check that they have `visual-review`.
+
 ## v0.7.0 (2026-12-22)
 
 Fewer CI minutes, a recheck of the spec before building, and fixes from a review of the whole method.
