@@ -61,7 +61,7 @@ When a change can't go on without the owner (fix cap, a new design decision, a F
 
 The owner answers in the PR and removes the label, or answers in the session and the main session removes it. The next session or queue run reads the answer, marks the Result line answered, and continues from the change's state; a spec edit that only applies the answer keeps `spec-approved` (Approvals).
 
-Applying an existing rule, token or contract (e.g. a minimum target size) is done and reported; a new visual decision goes to the owner (Owner hand-off).
+Applying an existing rule, token or contract (e.g. a minimum target size) is done and reported; a new visual decision goes to the owner.
 
 ## Escaped defects
 
