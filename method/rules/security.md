@@ -3,7 +3,7 @@
 ## Per project
 
 - Threat model in `docs/security.md`: assets, attackers, trust boundaries, and a personal data inventory (what, why, retention). Written at setup; updated when the scope changes.
-- A spec that touches auth, crypto, permissions, personal data or network has a **Security** bullet list. The main session runs `/security-review` before the PR is ready.
+- A change that triggers the security lens (`../lenses/security.md`, Applies when) has a **Security** bullet list, and the main session runs `/security-review` before the PR is ready.
 - Before the first public release: `SECURITY.md` with a private way to report vulnerabilities.
 
 ## Secrets

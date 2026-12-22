@@ -10,7 +10,7 @@ ADDED <capability>/R<n> <requirement>
 - AC1 <input or situation> → <expected result> · test: <file> "<test name>"
 - AC2 <…> · manual: <evidence to capture>
 
-## Security (if it touches auth, crypto, permissions, personal data or network)
+## Security (when the security lens is triggered)
 - <threat or control>
 
 ## Mockup (new screen or flow)
