@@ -43,6 +43,8 @@ g add -A && g commit -qm "chore: initial"
 for f in .github/workflows/*; do
   [[ ${f##*/} == setout-* ]] || fail "managed workflow without the setout- prefix: $f"
 done
+grep -qF "timeout-minutes: \${{ fromJSON(vars.SETOUT_CHECK_TIMEOUT || '20') }}" .github/workflows/setout-check.yml ||
+  fail "the check's time limit can't be set per project"
 [ -e .setout/LICENSE ] && [ -e .setout/NOTICE ] || fail "release lacks LICENSE or NOTICE"
 [ ! -e .setout/templates/.gitignore ] && [ -e .setout/templates/gitignore ] || fail "pristine .gitignore copy not dotless"
 
